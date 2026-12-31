@@ -20,11 +20,25 @@ Web版では各デッキの CRUSH、DRIVE、GATE、LASER を重ねて使えま�
 
 Spotify の自分のリストは Web API のアクセストークン、YouTube Music の公開リストは YouTube Data API v3 のキーを使用します。曲名と順番を取得し、手元の音源のファイル名と照合します。同名曲や表記揺れはプルダウンで修正してください。配信音声は取り込みません。ファイルからのアクセスが制限されているキーやブラウザでは取得に失敗することがあります。
 
-## 技術情報
+## 技術スタック
 
-通常機能は Web Audio と AudioWorklet、録音は MediaRecorder を使用します。試聴出力はブラウザとOSが別の出力デバイスの選択を許可した場合に利用できます。試聴音が同じ出力に重なる場合があるので音量を下げて確認してください。
+Cloudflare Workers から静的ファイルを配信し、再生・ミックス・録音・AI音源分離はすべてブラウザ内で行います。手元の音源をサーバーにアップロードする必要はありません。
 
-AI 処理には demucs-web 1.0.2、ONNX Runtime Web 1.23.2、HTDemucs を使用しています。ライセンスは ai 内を参照してください。モデルの配布元は https://huggingface.co/timcsy/demucs-web-onnx です。
+| 用途 | 技術 | このアプリでの役割 |
+| --- | --- | --- |
+| 画面・操作 | HTML、CSS、素の JavaScript、Pointer Events | マウスやタッチでジョグホイール、つまみ、パッドを操作 |
+| 波形・演出 | Canvas 2D、AnalyserNode、requestAnimationFrame | 2曲の波形とビート位置を描画し、周波数ごとの音量に合わせて円盤を発光 |
+| 音声処理 | Web Audio API、AudioWorklet | 44.1 kHz で再生し、スクラッチ、逆再生、EQ、エフェクト、クロスフェードを処理 |
+| テンポ解析 | JavaScript、Float32Array | 音の立ち上がりの周期から BPM と拍の位置を推定し、SYNC と Auto Mix に利用 |
+| 録音・試聴 | MediaRecorder、MediaStream、setSinkId | マスター出力を録音し、対応環境では試聴音を別のデバイスへ出力 |
+| AI音源分離 | HTDemucs、demucs-web 1.0.2、ONNX Runtime Web 1.23.2 | Web Worker 内で WebAssembly を使って推論し、ボーカル・ドラム・ベース・その他の4パートに分離 |
+| プレイリスト連携 | Fetch API、Spotify Web API、YouTube Data API v3 | 曲名と曲順を取得し、ローカル音源と照合 |
+| ビルド | Python 3.10 以上、Node.js、npm、esbuild 0.28.2 | Python でデモ音源入りの HTML を生成し、esbuild で AI 処理用の JavaScript をまとめる |
+| 配信 | Cloudflare Workers Static Assets | HTML と AI ランタイム、分割したモデルを配信。AI 関連ファイルは初めて AI STEMS を押したときに取得 |
+
+AI モデルの配布元は [Hugging Face の demucs-web-onnx](https://huggingface.co/timcsy/demucs-web-onnx) です。関連ライセンスは [ai ディレクトリ](ai/) にあります。
+
+試聴の出力先を選べるかどうかはブラウザと OS によります。マスターと同じ出力に試聴音が重なる場合があるので、音量を下げて確認してください。
 
 ## 開発
 
