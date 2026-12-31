@@ -1,0 +1,8 @@
+node_modules/
+ai/model.js
+ai/runtime.js
+*.onnx
+*.zip
+originals/*.dat
+originals/*.wav
+.env*

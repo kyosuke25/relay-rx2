@@ -1,0 +1,13 @@
+{
+  "name": "relay-rx2",
+  "private": true,
+  "scripts": {
+    "build": "python3 build.py",
+    "build:ai": "node ai/build.cjs"
+  },
+  "devDependencies": {
+    "demucs-web": "1.0.2",
+    "esbuild": "0.28.2",
+    "onnxruntime-web": "1.23.2"
+  }
+}
