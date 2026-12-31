@@ -170,7 +170,7 @@ $("#rec").onclick = async () => {
         type = chunks[0]?.type || recording.mimeType;
       a.href = URL.createObjectURL(new Blob(chunks, { type }));
       a.download =
-        "Relay-" +
+        "DJ山DJ男さん-RX-78-2-" +
         Date.now() +
         "." +
         (type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm");

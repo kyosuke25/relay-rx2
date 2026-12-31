@@ -41,7 +41,8 @@ h2 {
   letter-spacing: -1px;
 }
 h1 {
-  font: bold italic 32px Arial;
+  font: 900 italic clamp(21px, 2.3vw, 30px) Arial, sans-serif;
+  white-space: nowrap;
   letter-spacing: -2px;
 }
 h1:before {
@@ -67,6 +68,8 @@ label,
   color: #a5aab1;
 }
 .model {
+  margin-left: 6px;
+  vertical-align: middle;
   border: 1px solid #42454d;
   border-radius: 4px;
   padding: 4px 7px;
@@ -690,14 +693,19 @@ p {
     gap: 2%;
   }
 }
+@media (max-width: 960px) {
+  header {flex-wrap: wrap;}
+}
 @media (max-width: 800px) {
+  h1 {width: 100%; text-align: center;}
+  header {justify-content: center;}
+  #help {margin-left: 0;}
   header,
   .tools {
     flex-wrap: wrap;
     gap: 6px;
   }
   .hide,
-  .model,
   header label,
   #master {
     display: none;

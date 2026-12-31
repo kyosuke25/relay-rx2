@@ -6,3 +6,5 @@ ai/runtime.js
 originals/*.dat
 originals/*.wav
 .env*
+
+/relay-rx2/

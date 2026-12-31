@@ -1,8 +1,10 @@
-# Relay RX–2
+# DJ山DJ男さん-RX-78-2
+
+[ブラウザでプレイ](https://relay-rx2.0xkyosuke.workers.dev/) · 初回のAI分離時に約196MBをダウンロードします。音源の解析は端末内で行います。
 
 ブラウザで動く2デッキのDJコントローラーです。スクラッチ、16個のパッド、ビート同期、エフェクト、録音、Auto Mix を使えます。
 
-[AIモデル込みのZIPをダウンロード](https://github.com/kyosuke25/relay-rx2/releases/latest/download/Relay-RX2.zip)して展開し、PCのChromeで `index.html` を開きます。デモ曲が2曲入っているので、まずは AUTO MIX を押してみてください。
+[AIモデル込みのZIPをダウンロード](https://github.com/kyosuke25/relay-rx2/releases/download/v0.1.1/DJ-RX-78-2.zip)して展開し、PCのChromeで `index.html` を開きます。デモ曲が2曲入っているので、まずは AUTO MIX を押してみてください。
 
 リポジトリのクローンや GitHub の「Download ZIP」にはAIモデルと推論ランタイムが含まれません。通常機能はそのまま使えます。起動後の「操作ガイド」にキー操作と各機能の説明があります。音源とキューはページを閉じると消えます。REC で録音を終了するとファイルを保存できます。
 
@@ -33,3 +35,7 @@ npm ci
 curl -fL 'https://huggingface.co/timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx?download=true' -o htdemucs_embedded.onnx
 npm run build:ai -- htdemucs_embedded.onnx
 ```
+
+## Cloudflare Workers
+
+AI 機能を追加した後、`python3 build_workers.py` を実行すると、分割したモデルと公開用のファイルが `relay-rx2/dist` に生成されます。Cloudflare CLI で配信対象を確認するには `cd relay-rx2` の後に `cf deploy dist --dry-run` を実行します。
