@@ -78,7 +78,9 @@
       render();
     }
   }, 25);
+  const lightShow = createStage(decks);
   function frame() {
+    lightShow();
     decks.forEach((d) => d.draw());
     requestAnimationFrame(frame);
   }

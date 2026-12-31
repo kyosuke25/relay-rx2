@@ -52,7 +52,11 @@
       display.querySelector("strong").after(overview);
       this.root = root;
       this.visual = q(".halo").getContext("2d");
-      this.motion = matchMedia("(prefers-reduced-motion: reduce)");
+      this.motion = {
+        get matches() {
+          return document.body.classList.contains("still");
+        },
+      };
       this.bands = new Uint8Array(256);
       this.pulse = 0;
       setup(this);
@@ -384,9 +388,13 @@
       c.save();
       c.translate(240, 240);
       const count = 96;
-      const tones = this.i
-        ? ["#25ffea", "#54acff", "#d66bff"]
-        : ["#ff416e", "#ff8235", "#efff49"];
+      const angle = this.motion.matches
+        ? 0
+        : ((this.pos() * this.t.bpm) / 60) * 22.5;
+      this.q(".rim").style.setProperty(
+        "--angleLED",
+        angle + 180 * this.i + "deg",
+      );
       for (let j = 0; j < count; j++) {
         const k = Math.abs(j - count / 2) / 48;
         const amp = this.motion.matches
@@ -396,7 +404,8 @@
         const h = this.mask
           ? Math.min(94, 5 + Math.floor(amp * amp * 14) * 6 + this.pulse * 8)
           : 3 + amp * amp * 25;
-        c.fillStyle = tones[Math.min(2, Math.floor(k * 3))];
+        c.fillStyle =
+          "hsl(" + ((j * 360) / count + angle + 180 * this.i) + " 100% 62%)";
         c.globalAlpha = this.mask
           ? 0.57 + this.pulse * 0.4
           : 0.36 + this.pulse * 0.4;
