@@ -84,12 +84,12 @@
         (a.t.dur / a.rate) * 0.4,
         b.t.dur * 0.28,
       );
-      if (remain > length + period && a.src) return;
+      if (a.src && (a.reportFrame == null || remain > length + period)) return;
       b.speed(bpm / b.t.bpm);
       let phase =
         ((((a.pos() - a.t.beat) / a.rate) % period) + period) % period;
       b.offset = (b.t.beat + phase * b.rate) % (60 / b.t.bpm);
-      b.play();
+      b.play(a.src ? a.reportFrame : undefined);
       fade = { start: now, length: Math.min(length, remain) };
     }
     let x = Math.min(1, (now - fade.start) / Math.max(0.05, fade.length));
@@ -213,6 +213,9 @@
         const buf = await ctx.decodeAudioData(await f.arrayBuffer());
         let t = analyse(f.name.replace(/\.[^.]+$/, ""), buf);
         t.demo = demoTrack;
+        // Measured kick attacks in the bundled MP3s. The full-band detector
+        // sometimes picks the low-end swell instead of the initial transient.
+        if (demoTrack) t.beat = added.length === 0 ? 0.478 : 0.477;
         tracks.push(t);
         added.push(t);
       } catch {

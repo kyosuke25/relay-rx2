@@ -104,7 +104,6 @@ function createStage(decks) {
     document.body.classList.toggle("party", party);
     updateStatus();
     if (party) {
-      decks.forEach((d) => d.clearMax());
       lastDrop = -4;
     } else {
       particles = [];

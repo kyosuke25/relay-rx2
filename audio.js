@@ -16,6 +16,11 @@ function installPlayer() {
         tick: 0,
       });
       this.port.onmessage = ({ data: m }) => {
+        // The reference deck keeps playing while the UI receives and relays its position.
+        if (m.referenceFrame != null && m.p != null) {
+          m.p += Math.max(0, currentFrame - m.referenceFrame) * this.rate;
+          delete m.referenceFrame;
+        }
         if (m.audio) {
           this.low = this.mid = this.slow = this.fast = 0;
           this.level = 0;
@@ -100,7 +105,11 @@ function installPlayer() {
         }
       }
       if (++this.tick % 6 === 0 && (this.run || this.dragging))
-        this.port.postMessage({ p: this.p, version: this.version });
+        this.port.postMessage({
+          p: this.p,
+          frame: currentFrame + a.length,
+          version: this.version,
+        });
       return true;
     }
   }
@@ -332,7 +341,10 @@ function setup(d) {
       d.src = false;
       d.offset = 0;
       d.transport();
-    } else d.offset = m.p / ctx.sampleRate;
+    } else {
+      d.offset = m.p / ctx.sampleRate;
+      d.reportFrame = m.frame;
+    }
   };
   d.trim = gain();
   d.vol = gain(0.8);
@@ -392,11 +404,6 @@ function setup(d) {
     d.root.classList.toggle("maxed", max);
     d.smash(true);
   }
-  d.clearMax = () => {
-    if (!max) return;
-    max = false;
-    show();
-  };
   keys.forEach((key, j) => {
     key.setAttribute("aria-pressed", "false");
     key.onclick = () => {

@@ -80,6 +80,7 @@
             ((this.pos() - this.t.beat) * this.t.bpm) / 60;
           this.seek(
             this.pos() + ((delta - Math.round(delta)) * 60) / this.t.bpm,
+            this.dir === 1 && other.dir === 1 ? other.reportFrame : undefined,
           );
         }
         q(".sync").classList.add("active");
@@ -322,26 +323,33 @@
       this.send({ run: false, version: ++this.version });
       this.transport();
     }
-    play() {
+    play(referenceFrame) {
       if (!this.t || this.src) return;
       ctx.resume();
       if (this.dir < 0 && this.offset <= 0)
         this.offset = this.t.dur - 1 / ctx.sampleRate;
+      this.reportFrame = undefined;
       this.src = true;
       this.smash(true);
       this.send({
         run: true,
+        referenceFrame,
         p: this.offset * ctx.sampleRate,
         version: ++this.version,
       });
       this.transport();
     }
-    seek(p) {
+    seek(p, referenceFrame) {
       if (!this.t) return;
       this.loop(0);
       this.offset = Math.max(0, Math.min(p, this.t.dur - 1 / ctx.sampleRate));
       this.smash(true);
-      this.send({ p: this.offset * ctx.sampleRate, version: ++this.version });
+      this.reportFrame = undefined;
+      this.send({
+        p: this.offset * ctx.sampleRate,
+        referenceFrame,
+        version: ++this.version,
+      });
     }
     speed(r) {
       this.rate = Math.min(1.3, Math.max(0.7, r));
