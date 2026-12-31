@@ -104,6 +104,101 @@ function installPlayer() {
       return true;
     }
   }
+  // Stereo insert after the send effects, before cue, channel fader and recording.
+  class Smash extends AudioWorkletProcessor {
+    constructor() {
+      super();
+      this.left = new Float32Array(65536);
+      this.right = new Float32Array(65536);
+      this.write = 0;
+      this.mask =
+        this.previous =
+        this.phase =
+        this.osc =
+        this.blend =
+        this.mix =
+        this.heldL =
+        this.heldR =
+          0;
+      this.depth = 0.42;
+      this.period = sampleRate * 0.5;
+      this.port.onmessage = ({ data }) => {
+        if (data.mask) this.previous = data.mask;
+        this.mask = data.mask;
+        this.depth = data.depth;
+        this.period = data.period;
+        if (data.phase !== undefined) this.phase = data.phase;
+      };
+    }
+    process([input], [out]) {
+      const [l, r = l] = input;
+      if (!l) return true;
+      const [a, b] = out,
+        fx = this.previous;
+      const depth = this.depth,
+        amount = this.mask ? depth : 0;
+      const hold = 2 + Math.round(48 * depth ** 2);
+      const steps = 2 ** Math.round(8 - 6 * depth);
+      const drive = 2 + depth * 15;
+      const div = 2 ** (1 + Math.floor(depth * 3));
+      for (let i = 0; i < a.length; i++) {
+        const t = this.phase;
+        this.phase = (t + 1 / this.period) % 4;
+        this.mix += (amount - this.mix) * 0.008;
+        let x = l[i],
+          y = r[i];
+        const w = this.write;
+        this.left[w] = x;
+        this.right[w] = y;
+        this.write = (w + 1) & 65535;
+        if (this.mix < 0.00001) {
+          this.heldL = x;
+          this.heldR = y;
+          a[i] = x;
+          b[i] = y;
+          continue;
+        }
+        // Beat repeat accelerates on the last beat of each four-beat cycle.
+        if (fx & 16 && t >= 3) {
+          const step = t < 3.5 ? 4 : t < 3.75 ? 8 : 16;
+          const segment = t < 3.5 ? 3 : t < 3.75 ? 3.5 : 3.75;
+          const delay = Math.round(
+            (this.period * (1 + Math.floor((t - segment) * step))) / step,
+          );
+          const f = Math.min(1, (t - 3) * 200, (4 - t) * 200);
+          x += (this.left[(w - delay) & 65535] - x) * f;
+          y += (this.right[(w - delay) & 65535] - y) * f;
+        }
+        if (fx & 1) {
+          if (w % hold === 0) {
+            this.heldL = Math.round(x * steps) / steps;
+            this.heldR = Math.round(y * steps) / steps;
+          }
+          x = this.heldL;
+          y = this.heldR;
+        }
+        if (fx & 2) {
+          x = 0.54 * Math.tanh(x * drive);
+          y = 0.54 * Math.tanh(y * drive);
+        }
+        if (fx & 8) {
+          this.osc =
+            (this.osc + (48 + depth * 1200 * (1 - (t % 1)) ** 4) / sampleRate) %
+            1;
+          const ring = 0.25 + 0.85 * Math.sin(this.osc * Math.PI * 2);
+          x *= ring;
+          y *= ring;
+        }
+        const gate = !(fx & 4) || (t * div) % 1 < 0.58;
+        this.blend += ((gate ? 1 : 0) - this.blend) * 0.016;
+        const wet = this.mix * this.blend;
+        a[i] = l[i] * (1 - this.mix) + x * wet;
+        b[i] = r[i] * (1 - this.mix) + y * wet;
+      }
+      return true;
+    }
+  }
+  registerProcessor("relay-smash", Smash);
   registerProcessor("relay-player", Player);
 }
 const ready = ctx.audioWorklet.addModule(
@@ -265,8 +360,53 @@ function setup(d) {
     .connect(dry)
     .connect(bus);
   wet.connect(bus);
-  bus.connect(d.an).connect(d.vol).connect(d.gain).connect(master);
-  bus.connect(d.cue).connect(phoneLevel);
+  const insert = new AudioWorkletNode(ctx, "relay-smash", {
+    outputChannelCount: [2],
+  });
+  bus
+    .connect(insert)
+    .connect(d.an)
+    .connect(d.vol)
+    .connect(d.gain)
+    .connect(master);
+  insert.connect(d.cue).connect(phoneLevel);
+  const keys = [...q(".rage").querySelectorAll("button")];
+  let stack = 0,
+    max = false;
+  d.smash = (sync = false) => {
+    const bpm = d.t?.bpm || 120;
+    const phase = (((((d.offset - (d.t?.beat || 0)) * bpm) / 60) % 4) + 4) % 4;
+    insert.port.postMessage({
+      mask: d.mask,
+      depth: max ? 1 - (1 - d.depth) ** 3 : d.depth,
+      period: (ctx.sampleRate * 60) / (bpm * d.rate),
+      ...(sync ? { phase } : {}),
+    });
+  };
+  function show() {
+    d.mask = max ? 31 : stack;
+    keys.forEach((key, j) =>
+      key.setAttribute("aria-pressed", String(!!(d.mask & (1 << j)))),
+    );
+    d.root.classList.toggle("charged", !!d.mask);
+    d.root.classList.toggle("maxed", max);
+    d.smash(true);
+  }
+  keys.forEach((key, j) => {
+    key.setAttribute("aria-pressed", "false");
+    key.onclick = () => {
+      if (j === 4) max = !max;
+      else {
+        if (max) {
+          stack = 15;
+          max = false;
+        }
+        stack ^= 1 << j;
+      }
+      show();
+    };
+  });
+  d.mask = 0;
   const cue = all(".monitor button")[d.i];
   cue.onclick = async () => {
     await ctx.resume();
@@ -314,6 +454,7 @@ function setup(d) {
   knob(q(".fx"), d, "DEPTH", 0.42, (n) => {
     d.depth = n;
     d.effect();
+    d.smash();
     return Math.round(n * 100) + "%";
   });
   q(".fxOn").onclick = (e) => {

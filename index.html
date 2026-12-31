@@ -42,7 +42,9 @@ h2 {
   letter-spacing: -1px;
 }
 h1 {
-  font: 900 italic clamp(21px, 2.3vw, 30px) Arial, sans-serif;
+  font:
+    900 italic clamp(21px, 2.3vw, 30px) Arial,
+    sans-serif;
   white-space: nowrap;
   letter-spacing: -2px;
 }
@@ -62,19 +64,10 @@ h1:before {
 small,
 label,
 .mono,
-.badge,
-.model {
+.badge {
   font: 600 10px monospace;
   letter-spacing: 1px;
   color: #a5aab1;
-}
-.model {
-  margin-left: 6px;
-  vertical-align: middle;
-  border: 1px solid #42454d;
-  border-radius: 4px;
-  padding: 4px 7px;
-  font-style: italic;
 }
 .push {
   margin-left: auto;
@@ -695,12 +688,21 @@ p {
   }
 }
 @media (max-width: 960px) {
-  header {flex-wrap: wrap;}
+  header {
+    flex-wrap: wrap;
+  }
 }
 @media (max-width: 800px) {
-  h1 {width: 100%; text-align: center;}
-  header {justify-content: center;}
-  #help {margin-left: 0;}
+  h1 {
+    width: 100%;
+    text-align: center;
+  }
+  header {
+    justify-content: center;
+  }
+  #help {
+    margin-left: 0;
+  }
   header,
   .tools {
     flex-wrap: wrap;
@@ -843,8 +845,100 @@ p {
     font-size: 10px;
   }
 }
+h1 {
+  letter-spacing: -1.3px;
+  text-shadow:
+    -1px 1px #f53b72,
+    1px -1px #00d6df;
+}
+.rage {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+#unit .rage button {
+  --led: #fe539f;
+  color: var(--led);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--led) 17%, #12131a),
+    #14151c
+  );
+  border: 1px solid color-mix(in srgb, var(--led) 68%, #101115);
+  box-shadow:
+    inset 0 -3px #0005,
+    0 2px 3px #0008;
+  font:
+    900 italic clamp(9px, 0.85vw, 12px) Arial,
+    sans-serif;
+  padding: 10px 0;
+  letter-spacing: 0.2px;
+}
+#unit .rage button:nth-child(2) {
+  --led: #ff9257;
+}
+#unit .rage button:nth-child(3) {
+  --led: #4bfeff;
+}
+#unit .rage button:nth-child(4) {
+  --led: #c293ff;
+}
+#unit .rage button:last-child {
+  --led: #d5ff36;
+  background:
+    repeating-linear-gradient(120deg, #ffffff12 0 3px, transparent 3px 8px),
+    #252d14;
+}
+#unit .rage button[aria-pressed="true"] {
+  background: var(--led);
+  color: #0f1116;
+  box-shadow:
+    inset 0 0 6px #fff9,
+    0 0 14px color-mix(in srgb, var(--led) 50%, transparent);
+}
+.halo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.charged .rim {
+  filter: drop-shadow(0 0 calc(4px + var(--pulse, 0) * 11px) var(--c));
+}
+.charged .hub b {
+  text-shadow:
+    -2px 1px #fa1984,
+    2px -1px #00efff;
+}
+.maxed .hub {
+  border-color: #d5ff36;
+}
+.maxed .rim {
+  filter: drop-shadow(-4px 0 6px #fd1688) drop-shadow(4px 0 7px #00e2f9);
+}
+#unit .charged .pads button {
+  box-shadow:
+    inset 0 0 0 1px var(--pad),
+    0 0 calc(2px + var(--pulse, 0) * 9px)
+      color-mix(in srgb, var(--pad) 50%, transparent);
+}
+@media (max-width: 480px) {
+  .rage {
+    gap: 3px;
+  }
+  h1 {
+    font-size: clamp(17px, 5vw, 24px);
+  }
+  h1:before {
+    height: 17px;
+    width: 25px;
+  }
+}
 </style>
-<main><header><h1>DJ山DJ男さん<small class="model">-RX-78-2</small></h1>
+<main><header><h1>DJ山DJ男さん-RX-78-2</h1>
 <button class="push" id="help">操作ガイド</button><button id="rec">● REC</button><button id="phones">◖◗　試聴出力</button>
 <label for="master">MASTER</label><input type="range" id="master" value="65"><button id="auto">✦　AUTO MIX</button></header>
 <div id="scope"></div>
@@ -854,6 +948,7 @@ p {
 <dialog id="guide"><button onclick="this.parentElement.close()" class="exit">×</button><h2>操作ガイド</h2>
 <p>まず AUTO MIX でデモを開始。手動で操作するなら各デッキの ▶ を押し、中央下のフェーダーで左右の音を混ぜます。クロスフェーダーをダブルクリックすると左右均等に戻せます。</p>
 <p>曲名下のバーで曲全体を移動し、波形クリックで前後4秒を微調整、円盤を回すとスクラッチ。REV は逆再生。SYNC は相手の BPM に合わせ、両方再生中なら拍も合わせます。速度によって音程も変わります。</p>
+<p>ネオンの4ボタンは独立した重ねがけ用FX。CRUSH で音を粗く、DRIVE で歪ませ、GATE で拍に合わせて刻み、LASER で金属的な音に。⚡ MAX は4つ同時にかけて高速リピートも追加。もう一度押すと直前の設定に戻ります。DEPTH で強さを調整できます。通常の BEAT FX とも併用できます。</p>
 <p>つまみは上下ドラッグ、ダブルクリックで初期値。FX は種類を選び ON で適用。ROLL は再生位置を裏で進めたまま音を反復。IN と OUT で範囲を指定し、点灯した LOOP で解除。</p>
 <p>HOT CUE は空きパッドで現在地を記録、再度押すと再生。右クリックか Shift＋クリックで消去。SAMPLE は曲を8等分した位置から1拍を再生。JUMP は拍単位で移動、LOOP は拍数を指定します。</p>
 <p>AI STEMS を押すと同梱の Demucs で曲全体を解析します。処理はこの端末内で行い、数GBのメモリを使用し、曲の長さや端末によっては数分以上かかります。進捗の数字を押すと中止できます。AI ✓ で分離完了。もう一度押すと解析結果を解放します。通常の STEMS は音の立ち上がり・低域・中央定位を使った簡易分離です。VOCAL には中央の楽器も含まれます。点灯中のパートが鳴ります。</p>
@@ -1062,6 +1157,101 @@ function installPlayer() {
       return true;
     }
   }
+  // Stereo insert after the send effects, before cue, channel fader and recording.
+  class Smash extends AudioWorkletProcessor {
+    constructor() {
+      super();
+      this.left = new Float32Array(65536);
+      this.right = new Float32Array(65536);
+      this.write = 0;
+      this.mask =
+        this.previous =
+        this.phase =
+        this.osc =
+        this.blend =
+        this.mix =
+        this.heldL =
+        this.heldR =
+          0;
+      this.depth = 0.42;
+      this.period = sampleRate * 0.5;
+      this.port.onmessage = ({ data }) => {
+        if (data.mask) this.previous = data.mask;
+        this.mask = data.mask;
+        this.depth = data.depth;
+        this.period = data.period;
+        if (data.phase !== undefined) this.phase = data.phase;
+      };
+    }
+    process([input], [out]) {
+      const [l, r = l] = input;
+      if (!l) return true;
+      const [a, b] = out,
+        fx = this.previous;
+      const depth = this.depth,
+        amount = this.mask ? depth : 0;
+      const hold = 2 + Math.round(48 * depth ** 2);
+      const steps = 2 ** Math.round(8 - 6 * depth);
+      const drive = 2 + depth * 15;
+      const div = 2 ** (1 + Math.floor(depth * 3));
+      for (let i = 0; i < a.length; i++) {
+        const t = this.phase;
+        this.phase = (t + 1 / this.period) % 4;
+        this.mix += (amount - this.mix) * 0.008;
+        let x = l[i],
+          y = r[i];
+        const w = this.write;
+        this.left[w] = x;
+        this.right[w] = y;
+        this.write = (w + 1) & 65535;
+        if (this.mix < 0.00001) {
+          this.heldL = x;
+          this.heldR = y;
+          a[i] = x;
+          b[i] = y;
+          continue;
+        }
+        // Beat repeat accelerates on the last beat of each four-beat cycle.
+        if (fx & 16 && t >= 3) {
+          const step = t < 3.5 ? 4 : t < 3.75 ? 8 : 16;
+          const segment = t < 3.5 ? 3 : t < 3.75 ? 3.5 : 3.75;
+          const delay = Math.round(
+            (this.period * (1 + Math.floor((t - segment) * step))) / step,
+          );
+          const f = Math.min(1, (t - 3) * 200, (4 - t) * 200);
+          x += (this.left[(w - delay) & 65535] - x) * f;
+          y += (this.right[(w - delay) & 65535] - y) * f;
+        }
+        if (fx & 1) {
+          if (w % hold === 0) {
+            this.heldL = Math.round(x * steps) / steps;
+            this.heldR = Math.round(y * steps) / steps;
+          }
+          x = this.heldL;
+          y = this.heldR;
+        }
+        if (fx & 2) {
+          x = 0.54 * Math.tanh(x * drive);
+          y = 0.54 * Math.tanh(y * drive);
+        }
+        if (fx & 8) {
+          this.osc =
+            (this.osc + (48 + depth * 1200 * (1 - (t % 1)) ** 4) / sampleRate) %
+            1;
+          const ring = 0.25 + 0.85 * Math.sin(this.osc * Math.PI * 2);
+          x *= ring;
+          y *= ring;
+        }
+        const gate = !(fx & 4) || (t * div) % 1 < 0.58;
+        this.blend += ((gate ? 1 : 0) - this.blend) * 0.016;
+        const wet = this.mix * this.blend;
+        a[i] = l[i] * (1 - this.mix) + x * wet;
+        b[i] = r[i] * (1 - this.mix) + y * wet;
+      }
+      return true;
+    }
+  }
+  registerProcessor("relay-smash", Smash);
   registerProcessor("relay-player", Player);
 }
 const ready = ctx.audioWorklet.addModule(
@@ -1223,8 +1413,53 @@ function setup(d) {
     .connect(dry)
     .connect(bus);
   wet.connect(bus);
-  bus.connect(d.an).connect(d.vol).connect(d.gain).connect(master);
-  bus.connect(d.cue).connect(phoneLevel);
+  const insert = new AudioWorkletNode(ctx, "relay-smash", {
+    outputChannelCount: [2],
+  });
+  bus
+    .connect(insert)
+    .connect(d.an)
+    .connect(d.vol)
+    .connect(d.gain)
+    .connect(master);
+  insert.connect(d.cue).connect(phoneLevel);
+  const keys = [...q(".rage").querySelectorAll("button")];
+  let stack = 0,
+    max = false;
+  d.smash = (sync = false) => {
+    const bpm = d.t?.bpm || 120;
+    const phase = (((((d.offset - (d.t?.beat || 0)) * bpm) / 60) % 4) + 4) % 4;
+    insert.port.postMessage({
+      mask: d.mask,
+      depth: max ? 1 - (1 - d.depth) ** 3 : d.depth,
+      period: (ctx.sampleRate * 60) / (bpm * d.rate),
+      ...(sync ? { phase } : {}),
+    });
+  };
+  function show() {
+    d.mask = max ? 31 : stack;
+    keys.forEach((key, j) =>
+      key.setAttribute("aria-pressed", String(!!(d.mask & (1 << j)))),
+    );
+    d.root.classList.toggle("charged", !!d.mask);
+    d.root.classList.toggle("maxed", max);
+    d.smash(true);
+  }
+  keys.forEach((key, j) => {
+    key.setAttribute("aria-pressed", "false");
+    key.onclick = () => {
+      if (j === 4) max = !max;
+      else {
+        if (max) {
+          stack = 15;
+          max = false;
+        }
+        stack ^= 1 << j;
+      }
+      show();
+    };
+  });
+  d.mask = 0;
   const cue = all(".monitor button")[d.i];
   cue.onclick = async () => {
     await ctx.resume();
@@ -1272,6 +1507,7 @@ function setup(d) {
   knob(q(".fx"), d, "DEPTH", 0.42, (n) => {
     d.depth = n;
     d.effect();
+    d.smash();
     return Math.round(n * 100) + "%";
   });
   q(".fxOn").onclick = (e) => {
@@ -1400,9 +1636,11 @@ let decksForAI;
       root.className = "deck " + id.toLowerCase();
       root.innerHTML = `
  <div class="fx"><label>BEAT FX</label><select aria-label="Deck ${id} FX"><option>ECHO</option><option>REVERB</option><option>FLANGER</option><option>ROLL</option></select><button class="fxOn">ON</button><label>DEPTH</label></div>
+ <div class="rage" role="group" aria-label="Deck ${id} FX">
+ <button title="ビットクラッシュ">CRUSH</button><button title="オーバードライブ">DRIVE</button><button title="ビートゲート">GATE</button><button title="リング変調">LASER</button><button title="4種全部＋高速リピート">⚡ MAX</button></div>
  <div class="platter">
  <div class="loopButtons"><label>LOOP</label><button class="in">IN</button><button class="out">OUT</button><button class="half">½</button><button class="double">2×</button><button class="rev">REV</button></div>
- <div class="rim"><div class="vinyl"><div class="disc"></div><div class="hub"><small>DECK ${id}</small><b></b><span></span></div></div></div>
+ <div class="rim"><div class="vinyl"><div class="disc"></div><canvas class="halo" width="480" height="480"></canvas><div class="hub"><small>DECK ${id}</small><b></b><span></span></div></div></div>
  <label class="tempo">TEMPO<input type="range" min="70" max="130" step=".01" value="100"><output>0%</output></label>
  </div>
  <div class="stems"><button class="ai" title="Demucsで4パートに分離">AI STEMS</button><button>VOCAL</button><button>DRUMS</button><button>BASS</button><button>OTHER</button></div>
@@ -1432,6 +1670,11 @@ let decksForAI;
         if (this.t) this.seek((overview.value / 10000) * this.t.dur);
       };
       display.querySelector("strong").after(overview);
+      this.root = root;
+      this.visual = q(".halo").getContext("2d");
+      this.motion = matchMedia("(prefers-reduced-motion: reduce)");
+      this.bands = new Uint8Array(256);
+      this.pulse = 0;
       setup(this);
       q(".play").onclick = () => {
         manual();
@@ -1529,7 +1772,7 @@ let decksForAI;
           manual();
           ctx.resume();
           angle = theta(e);
-          scratchPos=this.pos();
+          scratchPos = this.pos();
           last = e.timeStamp;
           this.loop(0);
           this.send({ dragging: true, scratch: 0 });
@@ -1554,7 +1797,14 @@ let decksForAI;
           });
           last = e.timeStamp;
         },
-        () => {this.offset=scratchPos;this.send({dragging:false,p:scratchPos*ctx.sampleRate,version:++this.version})},
+        () => {
+          this.offset = scratchPos;
+          this.send({
+            dragging: false,
+            p: scratchPos * ctx.sampleRate,
+            version: ++this.version,
+          });
+        },
       );
       q(".ai").onclick = () => separate(this);
       this.stems = [...root.querySelectorAll(".stems button:not(.ai)")];
@@ -1691,6 +1941,7 @@ let decksForAI;
       if (this.dir < 0 && this.offset <= 0)
         this.offset = this.t.dur - 1 / ctx.sampleRate;
       this.src = true;
+      this.smash(true);
       this.send({
         run: true,
         p: this.offset * ctx.sampleRate,
@@ -1702,11 +1953,13 @@ let decksForAI;
       if (!this.t) return;
       this.loop(0);
       this.offset = Math.max(0, Math.min(p, this.t.dur - 1 / ctx.sampleRate));
+      this.smash(true);
       this.send({ p: this.offset * ctx.sampleRate, version: ++this.version });
     }
     speed(r) {
       this.rate = Math.min(1.3, Math.max(0.7, r));
       this.send({ rate: this.rate });
+      this.smash(true);
       this.q("input").value = this.rate * 100;
       this.q("output").textContent = ((this.rate - 1) * 100).toFixed(1) + "%";
       this.effect();
@@ -1732,6 +1985,47 @@ let decksForAI;
         a = Math.min(this.offset, this.t.dur - len);
       this.range(a, a + len);
     }
+    drawFX() {
+      const c = this.visual;
+      if (!this.mask && !this.src) {
+        if (this.lit) c.clearRect(0, 0, 480, 480);
+        this.lit = false;
+        this.root.style.removeProperty("--pulse");
+        return;
+      }
+      this.lit = true;
+      this.an.getByteFrequencyData(this.bands);
+      const bass = (this.bands[2] + this.bands[4] + this.bands[7]) / 765;
+      this.pulse = this.motion.matches
+        ? 0.35
+        : Math.max(bass ** 2, this.pulse * 0.91);
+      this.root.style.setProperty("--pulse", this.pulse.toFixed(2));
+      c.clearRect(0, 0, 480, 480);
+      c.save();
+      c.translate(240, 240);
+      const count = 96;
+      const tones = this.i
+        ? ["#25ffea", "#54acff", "#d66bff"]
+        : ["#ff416e", "#ff8235", "#efff49"];
+      for (let j = 0; j < count; j++) {
+        const k = Math.abs(j - count / 2) / 48;
+        const amp = this.motion.matches
+          ? 0.28
+          : this.bands[Math.floor(2 + 175 * k * k)] / 255;
+        c.rotate((Math.PI * 2) / count);
+        const h = this.mask
+          ? Math.min(94, 5 + Math.floor(amp * amp * 14) * 6 + this.pulse * 8)
+          : 3 + amp * amp * 25;
+        c.fillStyle = tones[Math.min(2, Math.floor(k * 3))];
+        c.globalAlpha = this.mask
+          ? 0.57 + this.pulse * 0.4
+          : 0.36 + this.pulse * 0.4;
+        c.fillRect(-4, -213, 8, h);
+        c.fillStyle = "#fff";
+        c.fillRect(-4, -210 + h, 8, 3);
+      }
+      c.restore();
+    }
     draw() {
       if (!this.t) return;
       const p = this.pos(),
@@ -1747,7 +2041,8 @@ let decksForAI;
           (Math.max(128, ...this.data) - Math.min(128, ...this.data)) * 0.65,
         ) + "%",
       );
-      const stamp = [p, bpm, t.cues.join(), this.region].join("|");
+      if (this.mask || this.lit || this.src) this.drawFX();
+      const stamp = [p, bpm, t.cues.join(), this.region, this.mask].join("|");
       if (this.lastTrack === t && this.lastStamp === stamp) return;
       this.lastTrack = t;
       this.lastStamp = stamp;
@@ -1794,6 +2089,25 @@ let decksForAI;
         c.fillRect(x, 50 - (height * h) / 2, 2.5, height * h);
       }
       c.globalAlpha = 1;
+      if (this.mask) {
+        const shift = this.motion.matches ? 0 : Math.floor(p * 5);
+        c.save();
+        c.globalCompositeOperation = "screen";
+        c.globalAlpha = 0.46;
+        for (let j = 0; j < 6; j++) {
+          const y = (shift * 13 + j * 31) % 92,
+            dx = (j % 2 ? 1 : -1) * (9 + this.pulse * 27);
+          c.drawImage(this.canvas, 0, y, 1800, 7, dx, y, 1800, 7);
+          c.fillStyle = j % 2 ? "#f7008a" : "#00eaff";
+          c.fillRect(
+            (j * 319 + shift * 89) % 1800,
+            y,
+            70 + this.pulse * 150,
+            3,
+          );
+        }
+        c.restore();
+      }
       c.fillStyle = "#fff";
       c.fillRect(899, 0, 3, 100);
       c.fillRect(894, 0, 13, 6);

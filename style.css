@@ -41,7 +41,9 @@ h2 {
   letter-spacing: -1px;
 }
 h1 {
-  font: 900 italic clamp(21px, 2.3vw, 30px) Arial, sans-serif;
+  font:
+    900 italic clamp(21px, 2.3vw, 30px) Arial,
+    sans-serif;
   white-space: nowrap;
   letter-spacing: -2px;
 }
@@ -61,19 +63,10 @@ h1:before {
 small,
 label,
 .mono,
-.badge,
-.model {
+.badge {
   font: 600 10px monospace;
   letter-spacing: 1px;
   color: #a5aab1;
-}
-.model {
-  margin-left: 6px;
-  vertical-align: middle;
-  border: 1px solid #42454d;
-  border-radius: 4px;
-  padding: 4px 7px;
-  font-style: italic;
 }
 .push {
   margin-left: auto;
@@ -694,12 +687,21 @@ p {
   }
 }
 @media (max-width: 960px) {
-  header {flex-wrap: wrap;}
+  header {
+    flex-wrap: wrap;
+  }
 }
 @media (max-width: 800px) {
-  h1 {width: 100%; text-align: center;}
-  header {justify-content: center;}
-  #help {margin-left: 0;}
+  h1 {
+    width: 100%;
+    text-align: center;
+  }
+  header {
+    justify-content: center;
+  }
+  #help {
+    margin-left: 0;
+  }
   header,
   .tools {
     flex-wrap: wrap;
@@ -840,5 +842,97 @@ p {
   }
   .hub span {
     font-size: 10px;
+  }
+}
+h1 {
+  letter-spacing: -1.3px;
+  text-shadow:
+    -1px 1px #f53b72,
+    1px -1px #00d6df;
+}
+.rage {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+#unit .rage button {
+  --led: #fe539f;
+  color: var(--led);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--led) 17%, #12131a),
+    #14151c
+  );
+  border: 1px solid color-mix(in srgb, var(--led) 68%, #101115);
+  box-shadow:
+    inset 0 -3px #0005,
+    0 2px 3px #0008;
+  font:
+    900 italic clamp(9px, 0.85vw, 12px) Arial,
+    sans-serif;
+  padding: 10px 0;
+  letter-spacing: 0.2px;
+}
+#unit .rage button:nth-child(2) {
+  --led: #ff9257;
+}
+#unit .rage button:nth-child(3) {
+  --led: #4bfeff;
+}
+#unit .rage button:nth-child(4) {
+  --led: #c293ff;
+}
+#unit .rage button:last-child {
+  --led: #d5ff36;
+  background:
+    repeating-linear-gradient(120deg, #ffffff12 0 3px, transparent 3px 8px),
+    #252d14;
+}
+#unit .rage button[aria-pressed="true"] {
+  background: var(--led);
+  color: #0f1116;
+  box-shadow:
+    inset 0 0 6px #fff9,
+    0 0 14px color-mix(in srgb, var(--led) 50%, transparent);
+}
+.halo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.charged .rim {
+  filter: drop-shadow(0 0 calc(4px + var(--pulse, 0) * 11px) var(--c));
+}
+.charged .hub b {
+  text-shadow:
+    -2px 1px #fa1984,
+    2px -1px #00efff;
+}
+.maxed .hub {
+  border-color: #d5ff36;
+}
+.maxed .rim {
+  filter: drop-shadow(-4px 0 6px #fd1688) drop-shadow(4px 0 7px #00e2f9);
+}
+#unit .charged .pads button {
+  box-shadow:
+    inset 0 0 0 1px var(--pad),
+    0 0 calc(2px + var(--pulse, 0) * 9px)
+      color-mix(in srgb, var(--pad) 50%, transparent);
+}
+@media (max-width: 480px) {
+  .rage {
+    gap: 3px;
+  }
+  h1 {
+    font-size: clamp(17px, 5vw, 24px);
+  }
+  h1:before {
+    height: 17px;
+    width: 25px;
   }
 }

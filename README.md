@@ -4,7 +4,9 @@
 
 ブラウザで動く2デッキのDJコントローラーです。スクラッチ、16個のパッド、ビート同期、エフェクト、録音、Auto Mix を使えます。
 
-[AIモデル込みのZIPをダウンロード](https://github.com/kyosuke25/relay-rx2/releases/download/v0.1.1/DJ-RX-78-2.zip)して展開し、PCのChromeで `index.html` を開きます。デモ曲が2曲入っているので、まずは AUTO MIX を押してみてください。
+Web版では各デッキの CRUSH、DRIVE、GATE、LASER を重ねて使えます。⚡ MAX で4種のエフェクトと4拍目の高速リピートをまとめて有効にし、もう一度押すと元の組み合わせに戻ります。強さは DEPTH で調整してください。
+
+[AIモデル込みのZIPをダウンロード](https://github.com/kyosuke25/relay-rx2/releases/download/v0.2.0/DJ-RX-78-2.zip)して展開し、PCのChromeで `index.html` を開きます。デモ曲が2曲入っているので、まずは AUTO MIX を押してみてください。
 
 リポジトリのクローンや GitHub の「Download ZIP」にはAIモデルと推論ランタイムが含まれません。通常機能はそのまま使えます。起動後の「操作ガイド」にキー操作と各機能の説明があります。音源とキューはページを閉じると消えます。REC で録音を終了するとファイルを保存できます。
 

@@ -16,9 +16,11 @@
       root.className = "deck " + id.toLowerCase();
       root.innerHTML = `
  <div class="fx"><label>BEAT FX</label><select aria-label="Deck ${id} FX"><option>ECHO</option><option>REVERB</option><option>FLANGER</option><option>ROLL</option></select><button class="fxOn">ON</button><label>DEPTH</label></div>
+ <div class="rage" role="group" aria-label="Deck ${id} FX">
+ <button title="ビットクラッシュ">CRUSH</button><button title="オーバードライブ">DRIVE</button><button title="ビートゲート">GATE</button><button title="リング変調">LASER</button><button title="4種全部＋高速リピート">⚡ MAX</button></div>
  <div class="platter">
  <div class="loopButtons"><label>LOOP</label><button class="in">IN</button><button class="out">OUT</button><button class="half">½</button><button class="double">2×</button><button class="rev">REV</button></div>
- <div class="rim"><div class="vinyl"><div class="disc"></div><div class="hub"><small>DECK ${id}</small><b></b><span></span></div></div></div>
+ <div class="rim"><div class="vinyl"><div class="disc"></div><canvas class="halo" width="480" height="480"></canvas><div class="hub"><small>DECK ${id}</small><b></b><span></span></div></div></div>
  <label class="tempo">TEMPO<input type="range" min="70" max="130" step=".01" value="100"><output>0%</output></label>
  </div>
  <div class="stems"><button class="ai" title="Demucsで4パートに分離">AI STEMS</button><button>VOCAL</button><button>DRUMS</button><button>BASS</button><button>OTHER</button></div>
@@ -48,6 +50,11 @@
         if (this.t) this.seek((overview.value / 10000) * this.t.dur);
       };
       display.querySelector("strong").after(overview);
+      this.root = root;
+      this.visual = q(".halo").getContext("2d");
+      this.motion = matchMedia("(prefers-reduced-motion: reduce)");
+      this.bands = new Uint8Array(256);
+      this.pulse = 0;
       setup(this);
       q(".play").onclick = () => {
         manual();
@@ -145,7 +152,7 @@
           manual();
           ctx.resume();
           angle = theta(e);
-          scratchPos=this.pos();
+          scratchPos = this.pos();
           last = e.timeStamp;
           this.loop(0);
           this.send({ dragging: true, scratch: 0 });
@@ -170,7 +177,14 @@
           });
           last = e.timeStamp;
         },
-        () => {this.offset=scratchPos;this.send({dragging:false,p:scratchPos*ctx.sampleRate,version:++this.version})},
+        () => {
+          this.offset = scratchPos;
+          this.send({
+            dragging: false,
+            p: scratchPos * ctx.sampleRate,
+            version: ++this.version,
+          });
+        },
       );
       q(".ai").onclick = () => separate(this);
       this.stems = [...root.querySelectorAll(".stems button:not(.ai)")];
@@ -307,6 +321,7 @@
       if (this.dir < 0 && this.offset <= 0)
         this.offset = this.t.dur - 1 / ctx.sampleRate;
       this.src = true;
+      this.smash(true);
       this.send({
         run: true,
         p: this.offset * ctx.sampleRate,
@@ -318,11 +333,13 @@
       if (!this.t) return;
       this.loop(0);
       this.offset = Math.max(0, Math.min(p, this.t.dur - 1 / ctx.sampleRate));
+      this.smash(true);
       this.send({ p: this.offset * ctx.sampleRate, version: ++this.version });
     }
     speed(r) {
       this.rate = Math.min(1.3, Math.max(0.7, r));
       this.send({ rate: this.rate });
+      this.smash(true);
       this.q("input").value = this.rate * 100;
       this.q("output").textContent = ((this.rate - 1) * 100).toFixed(1) + "%";
       this.effect();
@@ -348,6 +365,47 @@
         a = Math.min(this.offset, this.t.dur - len);
       this.range(a, a + len);
     }
+    drawFX() {
+      const c = this.visual;
+      if (!this.mask && !this.src) {
+        if (this.lit) c.clearRect(0, 0, 480, 480);
+        this.lit = false;
+        this.root.style.removeProperty("--pulse");
+        return;
+      }
+      this.lit = true;
+      this.an.getByteFrequencyData(this.bands);
+      const bass = (this.bands[2] + this.bands[4] + this.bands[7]) / 765;
+      this.pulse = this.motion.matches
+        ? 0.35
+        : Math.max(bass ** 2, this.pulse * 0.91);
+      this.root.style.setProperty("--pulse", this.pulse.toFixed(2));
+      c.clearRect(0, 0, 480, 480);
+      c.save();
+      c.translate(240, 240);
+      const count = 96;
+      const tones = this.i
+        ? ["#25ffea", "#54acff", "#d66bff"]
+        : ["#ff416e", "#ff8235", "#efff49"];
+      for (let j = 0; j < count; j++) {
+        const k = Math.abs(j - count / 2) / 48;
+        const amp = this.motion.matches
+          ? 0.28
+          : this.bands[Math.floor(2 + 175 * k * k)] / 255;
+        c.rotate((Math.PI * 2) / count);
+        const h = this.mask
+          ? Math.min(94, 5 + Math.floor(amp * amp * 14) * 6 + this.pulse * 8)
+          : 3 + amp * amp * 25;
+        c.fillStyle = tones[Math.min(2, Math.floor(k * 3))];
+        c.globalAlpha = this.mask
+          ? 0.57 + this.pulse * 0.4
+          : 0.36 + this.pulse * 0.4;
+        c.fillRect(-4, -213, 8, h);
+        c.fillStyle = "#fff";
+        c.fillRect(-4, -210 + h, 8, 3);
+      }
+      c.restore();
+    }
     draw() {
       if (!this.t) return;
       const p = this.pos(),
@@ -363,7 +421,8 @@
           (Math.max(128, ...this.data) - Math.min(128, ...this.data)) * 0.65,
         ) + "%",
       );
-      const stamp = [p, bpm, t.cues.join(), this.region].join("|");
+      if (this.mask || this.lit || this.src) this.drawFX();
+      const stamp = [p, bpm, t.cues.join(), this.region, this.mask].join("|");
       if (this.lastTrack === t && this.lastStamp === stamp) return;
       this.lastTrack = t;
       this.lastStamp = stamp;
@@ -410,6 +469,25 @@
         c.fillRect(x, 50 - (height * h) / 2, 2.5, height * h);
       }
       c.globalAlpha = 1;
+      if (this.mask) {
+        const shift = this.motion.matches ? 0 : Math.floor(p * 5);
+        c.save();
+        c.globalCompositeOperation = "screen";
+        c.globalAlpha = 0.46;
+        for (let j = 0; j < 6; j++) {
+          const y = (shift * 13 + j * 31) % 92,
+            dx = (j % 2 ? 1 : -1) * (9 + this.pulse * 27);
+          c.drawImage(this.canvas, 0, y, 1800, 7, dx, y, 1800, 7);
+          c.fillStyle = j % 2 ? "#f7008a" : "#00eaff";
+          c.fillRect(
+            (j * 319 + shift * 89) % 1800,
+            y,
+            70 + this.pulse * 150,
+            3,
+          );
+        }
+        c.restore();
+      }
       c.fillStyle = "#fff";
       c.fillRect(899, 0, 3, 100);
       c.fillRect(894, 0, 13, 6);
