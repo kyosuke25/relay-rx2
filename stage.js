@@ -55,57 +55,13 @@ function createStage(decks) {
     document.body.classList.toggle("still", !enabled);
     press($("#motion"), enabled);
     $("#burst").disabled = !enabled;
-    $("#floor").disabled = !enabled;
     if (!enabled) {
-      exitFloor();
       lights.clear();
       particles = [];
       c.clearRect(0, 0, canvas.width, canvas.height);
       bounce?.cancel();
     }
   }
-  const inFloor = () => document.body.classList.contains("floor");
-  function exitFloor() {
-    if (!inFloor()) return;
-    document.body.classList.remove("floor");
-    press($("#floor"), false);
-    $("main").inert = false;
-    $("#floor").focus({ preventScroll: true });
-    lights.clear();
-    particles = [];
-    c.clearRect(0, 0, canvas.width, canvas.height);
-  }
-  // Keep the transport outside the inert controller while the floor is visible.
-  document.body.append($("#floorControls"));
-  $("#floor").onclick = () => {
-    if (!motion) return;
-    paused = [];
-    autoPaused = false;
-    document.body.classList.add("floor");
-    press($("#floor"), true);
-    $("main").inert = true;
-    $("#back").focus({ preventScroll: true });
-  };
-  $("#back").onclick = exitFloor;
-  let paused = [],
-    autoPaused = false;
-  $("#floorPlay").onclick = () => {
-    const playing = decks.filter((d) => d.src);
-    if (playing.length) {
-      paused = playing;
-      autoPaused = $("#auto").classList.contains("on");
-      if (autoPaused) $("#auto").click();
-      else playing.forEach((d) => d.stop());
-    } else if (autoPaused) {
-      $("#auto").click();
-      autoPaused = false;
-      paused = [];
-    } else if (paused.length) {
-      paused.forEach((d) => d.play());
-      paused = [];
-    } else $("#auto").click();
-  };
-  $("#floorDrop").onclick = () => $("#burst").click();
   motionMode(motion);
   reduced.addEventListener("change", (e) => motionMode(!e.matches));
   $("#motion").onclick = () => motionMode(!motion);
@@ -121,24 +77,9 @@ function createStage(decks) {
   $("#trace").onclick = () => setScope(true);
   function burst(power = 1) {
     if (!motion) return;
-    const sources = inFloor()
-      ? [
-          {
-            left: innerWidth * 0.15,
-            top: innerHeight * 0.67,
-            width: 0,
-            height: 0,
-          },
-          {
-            left: innerWidth * 0.85,
-            top: innerHeight * 0.67,
-            width: 0,
-            height: 0,
-          },
-        ]
-      : decks
-          .map((d) => d.q(".rim").getBoundingClientRect())
-          .filter((r) => r.top < innerHeight && r.bottom > 0);
+    const sources = decks
+      .map((d) => d.q(".rim").getBoundingClientRect())
+      .filter((r) => r.top < innerHeight && r.bottom > 0);
     if (!sources.length) sources.push($("#screen").getBoundingClientRect());
     for (const r of sources) {
       for (let i = 0; i < Math.round(power * 85); i++) {
@@ -159,7 +100,7 @@ function createStage(decks) {
     if (particles.length > 460) particles.splice(0, particles.length - 460);
   }
   $("#burst").onclick = () => {
-    lights.drop();
+    if (party) lights.drop();
     burst(1.35);
   };
   booth.onclick = () => {
@@ -178,8 +119,7 @@ function createStage(decks) {
   };
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || $("dialog[open]")) return;
-    if (inFloor()) exitFloor();
-    else if (party) booth.click();
+    if (party) booth.click();
   });
   function confetti(dt) {
     if (!particles.length) return;
@@ -287,31 +227,21 @@ function createStage(decks) {
     $("#readout").textContent = !active
       ? "STANDBY"
       : (scope ? "OSC" : "FFT") + " / " + (party ? "BASS SYNC" : "MASTER");
-    if (!inFloor()) graph(dt, active);
+    graph(dt, active);
     const rise = bass - prevBass;
     prevBass = bass;
     const hit = Math.max(0, (bass - bassAvg) / (bassAvg + 0.012));
     bassAvg += (bass - bassAvg) * (1 - Math.exp(-dt * 5));
     if (!motion) return;
-    const floor = inFloor();
-    if (floor) {
-      const label = playing.length
-        ? $("#auto").classList.contains("on")
-          ? "■ STOP"
-          : "Ⅱ PAUSE"
-        : "▶ PLAY";
-      if ($("#floorPlay").textContent !== label)
-        $("#floorPlay").textContent = label;
-    }
-    lights.render(
-      now,
-      playing.length ? lead.t.bpm * lead.rate : 65,
-      hit,
-      freq,
-      party || floor,
-    );
+    if (party)
+      lights.render(
+        now,
+        playing.length ? lead.t.bpm * lead.rate : 65,
+        hit,
+        freq,
+      );
     if (
-      (party || floor) &&
+      party &&
       bass > 0.004 &&
       rise > 0.0015 &&
       hit > 0.32 &&
@@ -319,7 +249,7 @@ function createStage(decks) {
     ) {
       burst(0.36 + Math.min(0.85, 3.2 * bass + 0.24 * hit));
       lastDrop = now;
-      if (party && !floor && bounce?.playState !== "running") {
+      if (bounce?.playState !== "running") {
         bounce = $("#unit").animate(
           [
             { transform: "translateY(0)", easing: "ease-out" },
@@ -333,10 +263,6 @@ function createStage(decks) {
           { duration: 380 },
         );
       }
-    }
-    if (floor) {
-      confetti(dt);
-      return;
     }
     $("#stage").style.setProperty(
       "--beat",

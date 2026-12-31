@@ -1,405 +1,308 @@
-// Project a lighting rig onto a transparent booth overlay or the dance floor.
+// Club lights projected onto the actual controls. All geometry is in viewport CSS pixels.
 function createLasers() {
   const canvas = $("#lasers"),
-    g = canvas.getContext("2d");
+    ctx = canvas.getContext("2d");
   let w,
     h,
-    scale,
-    smoke,
-    people,
-    clock = 0,
-    energy = 0,
-    boost = 0,
     last = 0,
-    lit = false;
-  const tau = Math.PI * 2;
-  const floor = () => document.body.classList.contains("floor");
-  const palette = [
-    "#0cfaff",
-    "#12ff99",
-    "#ae53ff",
-    "#ff188a",
-    "#ff6045",
-    "#475aff",
-  ];
-  let seed = 23;
+    beat = 0,
+    energy = 0,
+    drop = 0,
+    seed = 37;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  function glow(c, x, y, r, color, alpha) {
-    const grad = c.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, color);
-    grad.addColorStop(0.22, color + "88");
-    grad.addColorStop(1, color + "00");
-    c.globalAlpha = alpha;
-    c.fillStyle = grad;
-    c.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  function path(c, points, color, width, alpha = 1, fill = false) {
-    c.beginPath();
-    for (const [x, y] of points) c.lineTo(x, y);
-    c.globalAlpha = alpha;
-    if (fill) {
-      c.fillStyle = color;
-      c.fill();
-    } else {
-      c.strokeStyle = color;
-      c.lineWidth = width;
-      c.stroke();
-    }
-  }
+  const dust = Array.from({ length: 180 }, () => [
+    random(),
+    random(),
+    random(),
+  ]);
+  const rays = [];
+  const tau = Math.PI * 2;
   function resize() {
-    scale = Math.min(
-      devicePixelRatio,
-      1.5,
-      1600 / innerWidth,
-      1100 / innerHeight,
-    );
-    w = canvas.width = Math.round(innerWidth * scale);
-    h = canvas.height = Math.round(innerHeight * scale);
-    people = null;
-  }
-  function mist() {
-    smoke = document.createElement("canvas");
-    smoke.width = 640;
-    smoke.height = 280;
-    const m = smoke.getContext("2d");
-    for (let i = 0; i < 260; i++)
-      glow(
-        m,
-        random() * 640,
-        random() * 280,
-        8 + random() * 74,
-        "#969aff",
-        0.025 + random() * 0.08,
-      );
-  }
-  function crowd() {
-    people = document.createElement("canvas");
-    people.width = w;
-    people.height = h;
-    const c = people.getContext("2d");
-    for (let row = 0; row < 3; row++) {
-      const size = Math.min(w * 0.095, h * 0.087) * (0.45 + row * 0.28);
-      for (let x = -size; x < w + size; x += size * (0.64 + random() * 0.55)) {
-        const y = h * (0.79 + row * 0.06) + (random() - 0.5) * size * 0.97;
-        const ink = ["#170e32", "#09091d", "#03030d"][row];
-        const side = x < w * 0.5 ? "#40abff" : "#ed459e";
-        c.save();
-        c.translate(x, y);
-        c.scale(size, size);
-        c.lineCap = "round";
-        c.lineJoin = "round";
-        c.fillStyle = ink;
-        c.beginPath();
-        c.ellipse(0, 0, 0.26, 0.34, random() * 0.4 - 0.2, 0, tau);
-        c.fill();
-        c.beginPath();
-        c.ellipse(0, 0, 0.265, 0.34, 0, 3.65, 5.64);
-        c.lineWidth = 0.018;
-        c.strokeStyle = side + "78";
-        c.stroke();
-        c.beginPath();
-        c.moveTo(-0.12, 0.15);
-        c.lineTo(-0.15, 0.34);
-        c.bezierCurveTo(-0.8, 0.43, -0.61, 0.38, -0.91, 12);
-        c.lineTo(0.91, 12);
-        c.bezierCurveTo(0.57, 0.44, 0.8, 0.43, 0.15, 0.34);
-        c.lineTo(0.12, 0.15);
-        c.fill();
-        for (const sign of [-1, 1]) {
-          if (random() > 0.21) continue;
-          const elbow = sign * (0.55 + random() * 0.5),
-            wrist = elbow + random() * 0.8 - 0.4,
-            tip = -0.88 - random() * 0.95;
-          path(
-            c,
-            [
-              [sign * 0.36, 0.58],
-              [elbow, tip * 0.35],
-              [wrist, tip],
-            ],
-            ink,
-            0.19,
-          );
-          c.save();
-          c.translate(wrist, tip);
-          c.rotate(random() * 0.7 - 0.35);
-          path(
-            c,
-            [
-              [0, 0.04],
-              [0, -0.17],
-            ],
-            ink,
-            0.19,
-          );
-          const open = random() > 0.42;
-          for (let finger = -2; finger <= 2; finger++)
-            path(
-              c,
-              [
-                [finger * 0.041, -0.12],
-                [
-                  finger * 0.065,
-                  open
-                    ? -0.33 + Math.abs(finger) * 0.035
-                    : finger === -1
-                      ? -0.36
-                      : -0.18,
-                ],
-              ],
-              ink,
-              0.044,
-            );
-          if (random() < 0.38)
-            path(
-              c,
-              [
-                [-0.08, 0.08],
-                [0.08, 0.08],
-              ],
-              palette[Math.floor(random() * 6)],
-              0.043,
-            );
-          c.restore();
-        }
-        c.restore();
-      }
-    }
-  }
-  function lamp(x, y, color, amp) {
-    glow(g, x, y, Math.min(w, h) * 0.16, color, amp * 0.8);
-    glow(g, x, y, 23 * scale, color, amp);
-    glow(g, x, y, 8 * scale, "#ffffff", amp);
-    path(
-      g,
-      [
-        [x - 32 * scale, y],
-        [x + 32 * scale, y],
-      ],
-      color,
-      1.5 * scale,
-      amp * 0.85,
-    );
-  }
-  function beam(x, y, tx, ty, color, strength, width, spread) {
-    g.save();
-    g.translate(x, y);
-    g.rotate(Math.atan2(ty - y, tx - x));
-    const len = Math.hypot(tx - x, ty - y);
-    const light = g.createLinearGradient(0, 0, len, 0);
-    light.addColorStop(0, color);
-    light.addColorStop(0.56, color + "ac");
-    light.addColorStop(1, color + "00");
-    path(
-      g,
-      [
-        [0, 0],
-        [len, -spread],
-        [len, spread],
-      ],
-      light,
-      0,
-      strength * 0.15,
-      true,
-    );
-    const core = [
-      [0, 0],
-      [len, 0],
-    ];
-    path(g, core, light, 9 * width, strength * 0.1);
-    path(g, core, light, 3.2 * width, strength * 0.28);
-    path(g, core, light, width, strength);
-    g.restore();
-  }
-  function concert(t, freq, pulse) {
-    const m = Math.min(w, h),
-      cx = w / 2,
-      cy = h * 0.456;
-    g.globalCompositeOperation = "source-over";
-    g.globalAlpha = 1;
-    g.fillStyle = "#030311";
-    g.fillRect(0, 0, w, h);
-    glow(g, cx, h * 0.65, m * 0.87, "#8427ef", 0.58);
-    glow(g, w * 0.2, h * 0.6, m * 0.6, "#0066ff", 0.48);
-    glow(g, w * 0.84, h * 0.6, m * 0.6, "#fb0065", 0.42);
-    // Truss lines and perspective strips recede toward the rear LED wall.
-    for (const side of [-1, 1]) {
-      for (let j = 0; j < 5; j++) {
-        const a = cx + side * w * (0.1 + j * 0.065),
-          b = cx + side * w * (0.2 + j * 0.16);
-        path(
-          g,
-          [
-            [a, h * 0.33],
-            [b, -10],
-          ],
-          "#554caa",
-          2 * scale,
-          0.37,
-        );
-        for (let k = 0; k < 10; k++) {
-          const f = (k / 10) ** 1.7;
-          path(
-            g,
-            [
-              [a + (b - a) * f, h * 0.33 * (1 - f)],
-              [a + (b - a) * (f + 0.027), h * 0.33 * (0.973 - f)],
-            ],
-            side === 1 ? "#ff47bb" : "#00deff",
-            3 * scale,
-            0.35 + 0.25 * Math.cos(k + t),
-          );
-        }
-      }
-    }
-    for (let j = -8; j <= 8; j++) {
-      const xx = cx + j * w * 0.045;
-      const height = h * (0.14 + 0.25 * (freq[3 + Math.abs(j) * 9] / 255) ** 2);
-      const col = j < 0 ? "#0bfaff" : "#ff358c";
-      g.fillStyle = col;
-      for (let y = 0; y < height; y += 8 * scale) {
-        g.globalAlpha = 0.08 + 0.28 * (1 - y / height);
-        g.fillRect(xx - w * 0.018, h * 0.72 - y, w * 0.036, 5 * scale);
-      }
-    }
-    g.globalCompositeOperation = "lighter";
-    for (let j = 0; j < 6; j++) {
-      const r = m * (0.094 + 0.033 * j + 0.014 * pulse);
-      const rot = Math.PI * 0.25 + Math.sin(t * 0.35 - j * 0.32) * 0.35;
-      const pts = Array.from({ length: 5 }, (_, k) => [
-        cx + r * Math.cos(rot + (k * tau) / 4),
-        cy + r * Math.sin(rot + (k * tau) / 4),
-      ]);
-      path(g, pts, j % 2 ? "#ff159e" : "#00bcff", 8 * scale, 0.11);
-      path(g, pts, j % 2 ? "#ff159e" : "#00bcff", 2 * scale, 0.72);
-    }
-    const bar = h * 0.715;
-    path(
-      g,
-      [
-        [0, bar],
-        [w, bar],
-      ],
-      "#e967ff",
-      4 * scale,
-      0.7,
-    );
-    for (let j = 0; j < 21; j++)
-      glow(
-        g,
-        (j * w) / 20,
-        bar,
-        m * 0.08,
-        j % 2 ? "#00cfff" : "#ff2482",
-        0.45 + pulse * 0.25,
-      );
-  }
-  function clear() {
-    if (lit) g.clearRect(0, 0, w, h);
-    lit = false;
-    energy = boost = 0;
-  }
-  function render(now, bpm, hit, freq, enabled) {
-    if (!enabled) {
-      clear();
-      return;
-    }
-    const full = floor(),
-      dt = Math.min(0.12, now - last);
-    if (dt < 1 / 36 && lit) return;
-    last = now;
-    lit = true;
-    clock += (dt * bpm) / 60;
-    energy = Math.max(energy * Math.exp(-dt * 4), Math.min(1, hit * 0.8));
-    boost *= Math.exp(-dt * 2.2);
-    const t = (clock * Math.PI) / 4,
-      pulse = Math.min(1, energy + boost),
-      m = Math.min(w, h);
-    g.clearRect(0, 0, w, h);
-    if (full) concert(t, freq, pulse);
-    g.globalCompositeOperation = "lighter";
-    if (!smoke) mist();
-    g.globalAlpha = full ? 0.37 : 0.085;
-    g.drawImage(smoke, -w * 0.2 + Math.sin(t * 0.13) * w * 0.19, 0, w * 1.4, h);
-    const pattern = (Math.sin(t * 0.53) + 1) / 2;
-    for (const side of [-1, 1]) {
-      const x = w * (0.5 + side * (full ? 0.35 : 0.478)),
-        y = full ? h * 0.22 : h * 0.047;
-      const col = side < 0 ? "#00f6ff" : "#ff109b";
-      const alt = side < 0 ? "#49ff82" : "#9c4fff";
-      const tilt =
-        0.25 + 0.55 * pattern + 0.125 * Math.sin(t + side * 0.5) + pulse * 0.16;
-      const fan = 0.13 + 0.32 * (1 - pattern) + pulse * 0.18;
-      const n = full ? 8 : 5;
-      for (let j = -n; j <= n; j++) {
-        const angle = tilt + (j * fan) / n;
-        const length = Math.hypot(w, h) * 0.94;
-        const tx = x - side * length * Math.sin(angle),
-          ty = y + length * Math.cos(angle);
-        beam(
-          x,
-          y,
-          tx,
-          ty,
-          j % 3 === 0 ? alt : col,
-          (full ? 0.89 : 0.53) + pulse * 0.18,
-          scale * (j % 3 === 0 ? 1.65 : 1.03),
-          m * 0.022,
-        );
-      }
-      lamp(x, y, col, 0.84 + 0.16 * pulse);
-      const sx = full ? w * (0.5 + side * 0.23) : side < 0 ? 0 : w,
-        sy = h * (full ? 0.72 : 0.91);
-      const sweep = 0.33 + 0.54 * (1 + Math.sin(t * 0.74 + side * 0.28)) * 0.5;
-      for (let j = -3; j <= 3; j++) {
-        const a = sweep + j * (0.052 + 0.078 * pulse);
-        const len = full ? Math.hypot(w, h) : m * 1.06;
-        beam(
-          sx,
-          sy,
-          sx - side * len * Math.sin(a),
-          sy - len * Math.cos(a),
-          j % 2 ? alt : col,
-          full ? 0.86 : 0.42,
-          1.2 * scale,
-          m * 0.018,
-        );
-      }
-      lamp(sx, sy, alt, 0.65 + pulse * 0.3);
-      if (full) {
-        for (let j = 0; j < 4; j++) {
-          const px = w * (0.5 + side * (0.06 + j * 0.064)),
-            py = h * 0.31;
-          const end = px + side * w * (0.32 * Math.sin(t + j * 0.37) + 0.05);
-          beam(
-            px,
-            py,
-            end,
-            h * 0.92,
-            j % 2 ? alt : col,
-            0.44,
-            1.7 * scale,
-            w * 0.083,
-          );
-          lamp(px, py, j % 2 ? alt : col, 0.86);
-        }
-      }
-    }
-    g.globalAlpha = 1;
-    g.globalCompositeOperation = "source-over";
-    if (full) {
-      if (!people) crowd();
-      const bob = m * 0.009 * pulse;
-      g.drawImage(people, 0, -bob, w, h + bob);
-    }
+    w = innerWidth;
+    h = innerHeight;
+    const scale = Math.min(devicePixelRatio, 1.5, 1550 / w, 1150 / h);
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
   }
   resize();
   window.addEventListener("resize", resize);
+  function clear() {
+    ctx.clearRect(0, 0, w, h);
+    energy = drop = last = 0;
+  }
+  // Pre-bake a soft, irregular haze texture that moves through the colored wash.
+  function haze() {
+    const sheet = document.createElement("canvas");
+    sheet.width = 560;
+    sheet.height = 350;
+    const m = sheet.getContext("2d");
+    for (let i = 0; i < 460; i++) {
+      const x = random() * 560,
+        y = random() * 350,
+        r = 6 + random() * 63;
+      const grad = m.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, "#bcbafa20");
+      grad.addColorStop(1, "#786cee00");
+      m.fillStyle = grad;
+      m.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    return sheet;
+  }
+  let fog;
+  function glow(x, y, rx, ry, angle, color, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(rx, ry);
+    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.28, color + "87");
+    grad.addColorStop(1, color + "00");
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.fillStyle = grad;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+  function glint(x, y, color, k) {
+    glow(x, y, 30, 30, 0, color, k * 0.7);
+    glow(x, y, 48, 1.7, -0.065, color, k);
+    glow(x, y, 5, 5, 0, "#ffffff", k);
+  }
+  // A scanner mounted beyond the booth sweeps a fan through the air.
+  function fan(x, y, angle, spread, color, n, power) {
+    const length = Math.hypot(w, h) * 1.65;
+    ctx.save();
+    ctx.translate(x, y);
+    const core = ctx.createLinearGradient(0, 0, length, 0);
+    core.addColorStop(0, color);
+    core.addColorStop(0.48, color + "de");
+    core.addColorStop(1, color + "00");
+    ctx.rotate(angle);
+    ctx.fillStyle = core;
+    ctx.globalAlpha = 0.075 * power;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, length, -spread, spread);
+    ctx.fill();
+    for (let j = -n; j <= n; j++) {
+      const offset = (spread * j) / n;
+      const a = angle + offset,
+        k = power * (j === 0 ? 1 : j % 2 === 0 ? 0.74 : 0.44);
+      rays.push({ x, y, dx: Math.cos(a), dy: Math.sin(a), color, k });
+      ctx.save();
+      ctx.rotate(offset);
+      const radius = length * 0.014;
+      ctx.globalAlpha = k * 0.08;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(length, radius);
+      ctx.lineTo(length, -radius);
+      ctx.fill();
+      ctx.strokeStyle = core;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(length, 0);
+      for (const [width, opacity] of [
+        [20, 0.045],
+        [7, 0.14],
+        [2.8, 0.28],
+        [1.1, 0.86],
+      ]) {
+        ctx.globalAlpha = Math.min(1, k * opacity);
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  // Find each beam's contact points on a metal rim. Lift the projected stripe
+  // on raised surfaces and leave the opposite side in shadow.
+  function metal(x, y, r, large) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, tau);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.globalAlpha = large ? 0.48 : 0.78;
+    ctx.fill();
+    ctx.globalCompositeOperation = "lighter";
+    for (const beam of rays) {
+      const { dx, dy, color, k } = beam;
+      const distance = (x - beam.x) * dy - (y - beam.y) * dx;
+      if (Math.abs(distance) > r + 5) continue;
+      const along = Math.sqrt(Math.max(0, r * r - distance * distance));
+      const px = x - distance * dy,
+        py = y + distance * dx;
+      const sx = px - along * dx,
+        sy = py - along * dy;
+      const a = Math.atan2(sy - y, sx - x);
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.94, a - 0.42, a + 0.42);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = large ? 5 : 2;
+      ctx.globalAlpha = k * 0.75;
+      ctx.stroke();
+      if (large) {
+        if (k > 0.37) glint(sx, sy, color, k);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.9, 0, tau);
+        ctx.clip();
+        glow(
+          px + dy * 9,
+          py - dx * 9,
+          r * 1.6,
+          7,
+          Math.atan2(dy, dx),
+          color,
+          k * 0.68,
+        );
+        ctx.restore();
+        glow(px + along * dx, py + along * dy, 14, 14, 0, color, k * 0.7);
+      } else {
+        glow(sx, sy, 9, 9, 0, color, k);
+        glow(sx, sy, 2.6, 2.6, 0, "#ffffff", k);
+      }
+    }
+    ctx.restore();
+  }
+  function illuminateControls() {
+    for (const el of all(".rim,.dial,.transport button")) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > h) continue;
+      const large = el.classList.contains("rim");
+      metal(
+        r.left + r.width / 2,
+        r.top + r.height / 2,
+        r.width * (large ? 0.51 : 0.43),
+        large,
+      );
+    }
+    // Let the LCDs catch some spill, but keep their readouts legible.
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.globalAlpha = 0.64;
+    ctx.fillStyle = "#000";
+    for (const el of all(".hub,.lcd,#scope,#dock")) {
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      ctx.beginPath();
+      ctx.roundRect(
+        r.left,
+        r.top,
+        r.width,
+        r.height,
+        el.classList.contains("hub") ? r.width / 2 : 5,
+      );
+      ctx.fill();
+    }
+  }
+  function blend(a, b, f) {
+    return (
+      "#" +
+      a
+        .map((v, i) =>
+          Math.round(v + (b[i] - v) * f)
+            .toString(16)
+            .padStart(2, "0"),
+        )
+        .join("")
+    );
+  }
+  function render(now, bpm, hit, freq) {
+    const dt = Math.min(0.12, now - last);
+    if (dt < 1 / 36) return;
+    last = now;
+    beat += (dt * bpm) / 60;
+    energy = Math.max(energy * Math.exp(-dt * 4), Math.min(1, hit * 0.82));
+    drop *= Math.exp(-dt * 1.85);
+    const t = (beat * tau) / 16,
+      pulse = Math.min(1, energy + drop);
+    const shimmer = (freq[33] + freq[65] + freq[142]) / 765;
+    const mobile = w < 800;
+    const rig = $("#unit").getBoundingClientRect();
+    const cy =
+      rig.height && rig.bottom > 0
+        ? Math.max(h * 0.2, Math.min(h * 0.8, rig.top + rig.height * 0.44))
+        : h * 0.55;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "lighter";
+    rays.length = 0;
+    const tint = Math.sin(t * 0.47);
+    const aqua = blend([2, 223, 255], [32, 255, 151], Math.max(0, tint) ** 2),
+      rose = blend([255, 8, 126], [153, 82, 255], Math.max(0, -tint) ** 2);
+    for (const side of [-1, 1]) {
+      const color = side === -1 ? aqua : rose;
+      const sweep = Math.sin(t + side * 0.58);
+      const x = side === -1 ? -w * 0.13 : w * 1.13;
+      const y = cy - h * (0.28 + 0.18 * Math.sin(t * 0.55 + side));
+      const tx = w * (0.5 + side * (0.2 + 0.28 * sweep)),
+        ty = cy + h * 0.13 * Math.cos(t * 0.8 + side);
+      glow(tx, ty, w * 0.48, h * 0.32, side * 0.36, color, 0.23 + 0.17 * pulse);
+      glow(
+        x - side * w * 0.15,
+        y,
+        h * 0.4,
+        h * 0.4,
+        0,
+        color,
+        0.47 + 0.28 * pulse,
+      );
+      fan(
+        x,
+        y,
+        Math.atan2(ty - y, tx - x),
+        0.085 + 0.06 * (1 + sweep) + 0.09 * pulse,
+        color,
+        mobile ? 2 : 3,
+        0.69 + 0.17 * shimmer + 0.14 * pulse,
+      );
+      // A second, grazing light runs in the opposite direction along the casing.
+      const source = side < 0 ? w * 0.05 : w * 0.95;
+      const target = w * (0.5 + side * 0.43 * Math.cos(t * 0.74));
+      const a = Math.atan2(cy - h * 1.18, target - source);
+      const edge = side < 0 ? "#824bff" : "#00ffbf";
+      glow(source, h, w * 0.28, h * 0.4, 0, edge, 0.23 + 0.25 * pulse);
+      fan(
+        source,
+        h * 1.18,
+        a,
+        0.024 + 0.05 * pulse,
+        edge,
+        1,
+        0.24 + 0.34 * pulse + 0.28 * drop,
+      );
+    }
+    if (!fog) fog = haze();
+    ctx.globalAlpha = 0.13 + 0.09 * pulse;
+    ctx.drawImage(
+      fog,
+      w * (-0.25 + 0.2 * Math.cos(t * 0.38)),
+      h * (-0.2 + 0.16 * Math.sin(t * 0.31)),
+      w * 1.5,
+      h * 1.4,
+    );
+    for (const [u, v, z] of dust) {
+      const x = w * ((u + beat * 0.0017) % 1),
+        y = h * ((v + beat * 0.0008) % 1);
+      for (const ray of rays) {
+        if (Math.abs((x - ray.x) * ray.dy - (y - ray.y) * ray.dx) > 12)
+          continue;
+        ctx.globalAlpha = ray.k * 0.73;
+        ctx.fillStyle = ray.color;
+        ctx.fillRect(x, y, 1 + z, 1 + z);
+        break;
+      }
+    }
+    illuminateControls();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
   return {
     render,
     clear,
     drop: () => {
-      boost = 1.65;
+      drop = 1.2;
     },
   };
 }

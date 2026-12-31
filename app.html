@@ -1,12 +1,9 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DJ山DJ男さん-RX-78-2</title>
 <style>/*STYLE*/</style>
 <main data-panel="a"><header><h1>DJ山DJ男さん-RX-78-2</h1>
-<button class="push" id="floor" aria-pressed="false" title="ダンスフロア表示">FLOOR</button><button id="help">操作ガイド</button><button id="rec">● REC</button><button id="phones">◖◗　試聴出力</button>
+<button class="push" id="help">操作ガイド</button><button id="rec">● REC</button><button id="phones">◖◗　試聴出力</button>
 <label for="master">MASTER</label><input type="range" id="master" value="65"><button id="auto">✦　AUTO MIX</button></header>
 <canvas id="lasers" aria-hidden="true"></canvas>
-<nav id="floorControls" aria-label="フロア操作">
-<button id="back">‹ DJ</button><button id="floorPlay">▶ PLAY</button><button id="floorDrop">✦ DROP</button>
-</nav>
 <canvas id="sparks" aria-hidden="true"></canvas>
 <section id="stage">
 <div class="lcd"><small>MASTER BPM</small><b id="bpmLCD">---.-</b><div id="beatLED"><i></i><i></i><i></i><i></i></div></div>
@@ -28,7 +25,7 @@
 <p class="mobileHelp">下のタブでデッキ、ミキサー、ライブラリを切り替えます。最下段では両方の再生と音量バランスを操作できます。MIX にマスター音量と Dope Mode があります。</p>
 <p>まず AUTO MIX でデモを開始。手動で操作するなら各デッキの ▶ を押し、中央下のフェーダーで左右の音を混ぜます。クロスフェーダーをダブルクリックすると左右均等に戻せます。</p>
 <p>曲名下のバーで曲全体を移動し、波形クリックで前後4秒を微調整、円盤を回すとスクラッチ。REV は逆再生。SYNC は相手の BPM に合わせ、両方再生中なら拍も合わせます。速度によって音程も変わります。</p>
-<p>Dope Mode では左右からレーザーが広がります。FLOOR でダンスフロアを画面いっぱいに表示し、‹ DJ または Esc で元に戻ります。DROP でレーザーと紙吹雪を強調できます。MOTION をオフにするとレーザーも止まります。</p>
+<p>Dope Mode でクラブの照明が卓に差し込みます。レーザーがテンポに合わせて動き、ジョグやつまみの縁に反射します。DROP でビームと紙吹雪を強調できます。</p>
 <p>通常モードでは台は動きません。Dope Mode では低音に合わせて台が軽く沈んで戻り、紙吹雪が飛びます。⚡ MAX を含むエフェクトや音量は変わりません。もう一度押すか Esc で演出を解除できます。DROP は手動で紙吹雪を追加、MOTION は振動や紙吹雪のオン・オフです。SPECTRUM と SCOPE でマスターの周波数表示と波形を切り替えます。</p>
 <p>FX は音にかけるエフェクトです。ネオンの4ボタンで重ねがけできます。CRUSH で音を粗く、DRIVE で歪ませ、GATE で拍に合わせて刻み、LASER で金属的な音に。⚡ MAX は4つ同時にかけて高速リピートも追加。もう一度押すと直前の設定に戻ります。DEPTH で強さを調整できます。通常の BEAT FX とも併用できます。</p>
 <p>つまみは上下ドラッグ、ダブルクリックで初期値。FX は種類を選び ON で適用。ROLL は再生位置を裏で進めたまま音を反復。IN と OUT で範囲を指定し、点灯した LOOP で解除。</p>
