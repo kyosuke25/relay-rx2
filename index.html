@@ -1629,15 +1629,15 @@ body {
 <div class="quick"><button class="a" aria-label="A 再生・停止">A ▶</button><input id="touchCross" aria-label="クロスフェーダー" type="range" value="50"><button class="b" aria-label="B 再生・停止">B ▶</button></div>
 </div>
 <div id="unit"><div id="mix"><div id="booth"><small>RX-78-2　 /　 MIXER</small>
-<button id="overdrive" aria-pressed="false">FX <span>MAX</span></button><div id="modeLCD">DUAL FX　 •　 READY</div></div><div class="knobs"></div>
+<button id="overdrive" aria-pressed="false">Dope <span>Mode</span></button><div id="modeLCD">BASS SYNC　 •　 OFF</div></div><div class="knobs"></div>
 <label class="mobileMaster">MASTER<input type="range" id="touchMaster" value="65"></label><div class="monitor"><button class="a">CUE A</button><label>PHONES</label><button class="b">CUE B</button></div>
 <div class="levels"><input type="range" class="a" value="80" aria-label="A volume"><div class="meter"></div><span>+6<br>0<br>−3<br>−6<br>−12<br>−24</span><div class="meter"></div><input type="range" class="b" value="80" aria-label="B volume"></div><small>CROSSFADER</small><div class="strip">A<input id="cross" type="range" value="50" aria-label="Crossfader">B</div></div></div>
 <dialog id="guide"><button onclick="this.parentElement.close()" class="exit">×</button><h2>操作ガイド</h2>
-<p class="mobileHelp">下のタブでデッキ、ミキサー、ライブラリを切り替えます。最下段では両方の再生と音量バランスを操作できます。MIX にマスター音量と FX MAX があります。</p>
+<p class="mobileHelp">下のタブでデッキ、ミキサー、ライブラリを切り替えます。最下段では両方の再生と音量バランスを操作できます。MIX にマスター音量と Dope Mode があります。</p>
 <p>まず AUTO MIX でデモを開始。手動で操作するなら各デッキの ▶ を押し、中央下のフェーダーで左右の音を混ぜます。クロスフェーダーをダブルクリックすると左右均等に戻せます。</p>
 <p>曲名下のバーで曲全体を移動し、波形クリックで前後4秒を微調整、円盤を回すとスクラッチ。REV は逆再生。SYNC は相手の BPM に合わせ、両方再生中なら拍も合わせます。速度によって音程も変わります。</p>
-<p>FX MAX で左右の音に4種のネオンFXと高速リピート、エコー、リバーブ、フランジャーを重ねます。もう一度押すか Esc で解除。音量はそのままです。DROP で花火を追加、MOTION で振動や花火を停止。SPECTRUM と SCOPE でマスターの周波数表示と波形を切り替えます。</p>
-<p>ネオンの4ボタンは独立した重ねがけ用FX。CRUSH で音を粗く、DRIVE で歪ませ、GATE で拍に合わせて刻み、LASER で金属的な音に。⚡ MAX は4つ同時にかけて高速リピートも追加。もう一度押すと直前の設定に戻ります。DEPTH で強さを調整できます。通常の BEAT FX とも併用できます。</p>
+<p>Dope Mode をオンにすると、両デッキの ⚡ MAX を解除し、ベースやキックの低音が立ち上がるたびに紙吹雪が飛びます。もう一度押すか Esc で演出を解除できます。DROP は手動で紙吹雪を追加、MOTION は振動や紙吹雪のオン・オフです。SPECTRUM と SCOPE でマスターの周波数表示と波形を切り替えます。</p>
+<p>FX は音にかけるエフェクトです。ネオンの4ボタンで重ねがけできます。CRUSH で音を粗く、DRIVE で歪ませ、GATE で拍に合わせて刻み、LASER で金属的な音に。⚡ MAX は4つ同時にかけて高速リピートも追加。もう一度押すと直前の設定に戻ります。DEPTH で強さを調整できます。通常の BEAT FX とも併用できます。</p>
 <p>つまみは上下ドラッグ、ダブルクリックで初期値。FX は種類を選び ON で適用。ROLL は再生位置を裏で進めたまま音を反復。IN と OUT で範囲を指定し、点灯した LOOP で解除。</p>
 <p>HOT CUE は空きパッドで現在地を記録、再度押すと再生。右クリックか Shift＋クリックで消去。SAMPLE は曲を8等分した位置から1拍を再生。JUMP は拍単位で移動、LOOP は拍数を指定します。</p>
 <p>AI STEMS を押すと同梱の Demucs で曲全体を解析します。処理はこの端末内で行い、数GBのメモリを使用し、曲の長さや端末によっては数分以上かかります。進捗の数字を押すと中止できます。AI ✓ で分離完了。もう一度押すと解析結果を解放します。通常の STEMS は音の立ち上がり・低域・中央定位を使った簡易分離です。VOCAL には中央の楽器も含まれます。点灯中のパートが鳴ります。</p>
@@ -2120,29 +2120,28 @@ function setup(d) {
     const phase = (((((d.offset - (d.t?.beat || 0)) * bpm) / 60) % 4) + 4) % 4;
     insert.port.postMessage({
       mask: d.mask,
-      depth: d.party ? 0.87 : max ? 1 - (1 - d.depth) ** 3 : d.depth,
+      depth: max ? 1 - (1 - d.depth) ** 3 : d.depth,
       period: (ctx.sampleRate * 60) / (bpm * d.rate),
       ...(sync ? { phase } : {}),
     });
   };
   function show() {
-    d.mask = d.party || max ? 31 : stack;
+    d.mask = max ? 31 : stack;
     keys.forEach((key, j) =>
       key.setAttribute("aria-pressed", String(!!(d.mask & (1 << j)))),
     );
     d.root.classList.toggle("charged", !!d.mask);
-    d.root.classList.toggle("maxed", d.party || max);
+    d.root.classList.toggle("maxed", max);
     d.smash(true);
   }
-  d.setParty = (on) => {
-    d.party = on;
+  d.clearMax = () => {
+    if (!max) return;
+    max = false;
     show();
-    d.effect();
   };
   keys.forEach((key, j) => {
     key.setAttribute("aria-pressed", "false");
     key.onclick = () => {
-      if (d.party) $("#overdrive").click();
       if (j === 4) max = !max;
       else {
         if (max) {
@@ -2183,17 +2182,16 @@ function setup(d) {
       i = q("select").selectedIndex;
     const beat = 60 / ((d.t?.bpm || 120) * d.rate);
     send.disconnect();
-    if (d.party) fx.forEach((node) => send.connect(node));
-    else if (enabled && i < 3) send.connect(fx[i]);
+    if (enabled && i < 3) send.connect(fx[i]);
     smooth(
       echo.delayTime,
       beat * [0.25, 0.5, 0.75, 1][Math.min(3, Math.floor(d.depth * 4))],
     );
-    smooth(wet.gain, d.party ? 0.24 : enabled && i < 3 ? d.depth : 0);
-    smooth(dry.gain, d.party ? 0.73 : enabled && i < 3 ? 1 - d.depth * 0.4 : 1);
+    smooth(wet.gain, enabled && i < 3 ? d.depth : 0);
+    smooth(dry.gain, enabled && i < 3 ? 1 - d.depth * 0.4 : 1);
     d.send({
       roll:
-        !d.party && enabled && i === 3
+        enabled && i === 3
           ? Math.round(
               (beat * d.rate * ctx.sampleRate) / 2 ** Math.floor(d.depth * 4),
             )
@@ -2322,6 +2320,16 @@ function createStage(decks) {
   analyzer.minDecibels = -86;
   analyzer.maxDecibels = -14;
   lim.connect(analyzer);
+  // Use a separate, unsmoothed spectrum so display smoothing doesn't hide kick attacks.
+  const low = ctx.createAnalyser();
+  low.fftSize = 2048;
+  low.smoothingTimeConstant = 0;
+  lim.connect(low);
+  const bins = new Float32Array(
+    Math.floor((130 * low.fftSize) / ctx.sampleRate) + 1,
+  );
+  const firstBin = Math.ceil((35 * low.fftSize) / ctx.sampleRate);
+  let prevBass = 0;
   const freq = new Uint8Array(analyzer.frequencyBinCount),
     wave = new Uint8Array(2048);
   const s = $("#analyzer").getContext("2d"),
@@ -2347,8 +2355,16 @@ function createStage(decks) {
   }
   resize();
   window.addEventListener("resize", resize);
+  function updateStatus() {
+    $("#modeLCD").textContent = !motion
+      ? "MOTION　 •　 OFF"
+      : party
+        ? "BASS SYNC　 •　 ON"
+        : "BASS SYNC　 •　 OFF";
+  }
   function motionMode(enabled) {
     motion = enabled;
+    updateStatus();
     document.body.classList.toggle("still", !enabled);
     press($("#motion"), enabled);
     $("#burst").disabled = !enabled;
@@ -2400,13 +2416,10 @@ function createStage(decks) {
     party = !party;
     press(booth, party);
     document.body.classList.toggle("party", party);
-    decks.forEach((d) => d.setParty(party));
-    $("#modeLCD").textContent = party
-      ? "DUAL FX　 •　 ON"
-      : "DUAL FX　 •　 READY";
+    updateStatus();
     if (party) {
-      burst(1.65);
-      lastDrop = performance.now() / 1000;
+      decks.forEach((d) => d.clearMax());
+      lastDrop = -4;
     } else {
       particles = [];
       c.clearRect(0, 0, canvas.width, canvas.height);
@@ -2504,7 +2517,10 @@ function createStage(decks) {
       );
     const lead = playing[0] || decks[0],
       active = !!playing.length || freq.some((v) => v > 30);
-    const bass = (freq[3] + freq[5] + freq[8] + freq[10]) / 1020;
+    low.getFloatFrequencyData(bins);
+    let power = 0;
+    for (let i = firstBin; i < bins.length; i++) power += 10 ** (bins[i] / 10);
+    const bass = Math.sqrt(power);
     const beat = lead.t ? ((lead.pos() - lead.t.beat) * lead.t.bpm) / 60 : 0;
     const phase = beat - Math.floor(beat);
     const step = playing.length ? ((Math.floor(beat) % 4) + 4) % 4 : -1;
@@ -2517,21 +2533,24 @@ function createStage(decks) {
       : "---.-";
     $("#readout").textContent = !active
       ? "STANDBY"
-      : (scope ? "OSC" : "FFT") + " / " + (party ? "OVERDRIVE" : "MASTER");
+      : (scope ? "OSC" : "FFT") + " / " + (party ? "BASS SYNC" : "MASTER");
     graph(dt, active);
+    const rise = bass - prevBass;
+    prevBass = bass;
+    const hit = Math.max(0, (bass - bassAvg) / (bassAvg + 0.012));
+    bassAvg += (bass - bassAvg) * (1 - Math.exp(-dt * 5));
     if (!motion) return;
-    const hit = Math.max(0, bass - bassAvg);
     if (
-      active &&
-      bass > 0.55 &&
-      hit > 0.24 &&
-      now - lastDrop > (party ? 1.7 : 4)
+      party &&
+      bass > 0.004 &&
+      rise > 0.0015 &&
+      hit > 0.32 &&
+      now - lastDrop > 0.24
     ) {
-      burst(party ? 1.35 : 0.7);
+      burst(0.36 + Math.min(0.85, 3.2 * bass + 0.24 * hit));
       lastDrop = now;
     }
-    bassAvg += (bass - bassAvg) * (1 - Math.exp(-dt * 3));
-    kick = Math.max(kick * Math.exp(-dt * 14), hit);
+    kick = Math.max(kick * Math.exp(-dt * 14), Math.min(1, hit * 0.58));
     const jump = Math.min(1, kick * 1.65) * (party ? 5 : 1.3);
     $("#unit").style.translate =
       jump < 0.08

@@ -378,29 +378,28 @@ function setup(d) {
     const phase = (((((d.offset - (d.t?.beat || 0)) * bpm) / 60) % 4) + 4) % 4;
     insert.port.postMessage({
       mask: d.mask,
-      depth: d.party ? 0.87 : max ? 1 - (1 - d.depth) ** 3 : d.depth,
+      depth: max ? 1 - (1 - d.depth) ** 3 : d.depth,
       period: (ctx.sampleRate * 60) / (bpm * d.rate),
       ...(sync ? { phase } : {}),
     });
   };
   function show() {
-    d.mask = d.party || max ? 31 : stack;
+    d.mask = max ? 31 : stack;
     keys.forEach((key, j) =>
       key.setAttribute("aria-pressed", String(!!(d.mask & (1 << j)))),
     );
     d.root.classList.toggle("charged", !!d.mask);
-    d.root.classList.toggle("maxed", d.party || max);
+    d.root.classList.toggle("maxed", max);
     d.smash(true);
   }
-  d.setParty = (on) => {
-    d.party = on;
+  d.clearMax = () => {
+    if (!max) return;
+    max = false;
     show();
-    d.effect();
   };
   keys.forEach((key, j) => {
     key.setAttribute("aria-pressed", "false");
     key.onclick = () => {
-      if (d.party) $("#overdrive").click();
       if (j === 4) max = !max;
       else {
         if (max) {
@@ -441,17 +440,16 @@ function setup(d) {
       i = q("select").selectedIndex;
     const beat = 60 / ((d.t?.bpm || 120) * d.rate);
     send.disconnect();
-    if (d.party) fx.forEach((node) => send.connect(node));
-    else if (enabled && i < 3) send.connect(fx[i]);
+    if (enabled && i < 3) send.connect(fx[i]);
     smooth(
       echo.delayTime,
       beat * [0.25, 0.5, 0.75, 1][Math.min(3, Math.floor(d.depth * 4))],
     );
-    smooth(wet.gain, d.party ? 0.24 : enabled && i < 3 ? d.depth : 0);
-    smooth(dry.gain, d.party ? 0.73 : enabled && i < 3 ? 1 - d.depth * 0.4 : 1);
+    smooth(wet.gain, enabled && i < 3 ? d.depth : 0);
+    smooth(dry.gain, enabled && i < 3 ? 1 - d.depth * 0.4 : 1);
     d.send({
       roll:
-        !d.party && enabled && i === 3
+        enabled && i === 3
           ? Math.round(
               (beat * d.rate * ctx.sampleRate) / 2 ** Math.floor(d.depth * 4),
             )

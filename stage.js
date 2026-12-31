@@ -6,6 +6,16 @@ function createStage(decks) {
   analyzer.minDecibels = -86;
   analyzer.maxDecibels = -14;
   lim.connect(analyzer);
+  // Use a separate, unsmoothed spectrum so display smoothing doesn't hide kick attacks.
+  const low = ctx.createAnalyser();
+  low.fftSize = 2048;
+  low.smoothingTimeConstant = 0;
+  lim.connect(low);
+  const bins = new Float32Array(
+    Math.floor((130 * low.fftSize) / ctx.sampleRate) + 1,
+  );
+  const firstBin = Math.ceil((35 * low.fftSize) / ctx.sampleRate);
+  let prevBass = 0;
   const freq = new Uint8Array(analyzer.frequencyBinCount),
     wave = new Uint8Array(2048);
   const s = $("#analyzer").getContext("2d"),
@@ -31,8 +41,16 @@ function createStage(decks) {
   }
   resize();
   window.addEventListener("resize", resize);
+  function updateStatus() {
+    $("#modeLCD").textContent = !motion
+      ? "MOTION　 •　 OFF"
+      : party
+        ? "BASS SYNC　 •　 ON"
+        : "BASS SYNC　 •　 OFF";
+  }
   function motionMode(enabled) {
     motion = enabled;
+    updateStatus();
     document.body.classList.toggle("still", !enabled);
     press($("#motion"), enabled);
     $("#burst").disabled = !enabled;
@@ -84,13 +102,10 @@ function createStage(decks) {
     party = !party;
     press(booth, party);
     document.body.classList.toggle("party", party);
-    decks.forEach((d) => d.setParty(party));
-    $("#modeLCD").textContent = party
-      ? "DUAL FX　 •　 ON"
-      : "DUAL FX　 •　 READY";
+    updateStatus();
     if (party) {
-      burst(1.65);
-      lastDrop = performance.now() / 1000;
+      decks.forEach((d) => d.clearMax());
+      lastDrop = -4;
     } else {
       particles = [];
       c.clearRect(0, 0, canvas.width, canvas.height);
@@ -188,7 +203,10 @@ function createStage(decks) {
       );
     const lead = playing[0] || decks[0],
       active = !!playing.length || freq.some((v) => v > 30);
-    const bass = (freq[3] + freq[5] + freq[8] + freq[10]) / 1020;
+    low.getFloatFrequencyData(bins);
+    let power = 0;
+    for (let i = firstBin; i < bins.length; i++) power += 10 ** (bins[i] / 10);
+    const bass = Math.sqrt(power);
     const beat = lead.t ? ((lead.pos() - lead.t.beat) * lead.t.bpm) / 60 : 0;
     const phase = beat - Math.floor(beat);
     const step = playing.length ? ((Math.floor(beat) % 4) + 4) % 4 : -1;
@@ -201,21 +219,24 @@ function createStage(decks) {
       : "---.-";
     $("#readout").textContent = !active
       ? "STANDBY"
-      : (scope ? "OSC" : "FFT") + " / " + (party ? "OVERDRIVE" : "MASTER");
+      : (scope ? "OSC" : "FFT") + " / " + (party ? "BASS SYNC" : "MASTER");
     graph(dt, active);
+    const rise = bass - prevBass;
+    prevBass = bass;
+    const hit = Math.max(0, (bass - bassAvg) / (bassAvg + 0.012));
+    bassAvg += (bass - bassAvg) * (1 - Math.exp(-dt * 5));
     if (!motion) return;
-    const hit = Math.max(0, bass - bassAvg);
     if (
-      active &&
-      bass > 0.55 &&
-      hit > 0.24 &&
-      now - lastDrop > (party ? 1.7 : 4)
+      party &&
+      bass > 0.004 &&
+      rise > 0.0015 &&
+      hit > 0.32 &&
+      now - lastDrop > 0.24
     ) {
-      burst(party ? 1.35 : 0.7);
+      burst(0.36 + Math.min(0.85, 3.2 * bass + 0.24 * hit));
       lastDrop = now;
     }
-    bassAvg += (bass - bassAvg) * (1 - Math.exp(-dt * 3));
-    kick = Math.max(kick * Math.exp(-dt * 14), hit);
+    kick = Math.max(kick * Math.exp(-dt * 14), Math.min(1, hit * 0.58));
     const jump = Math.min(1, kick * 1.65) * (party ? 5 : 1.3);
     $("#unit").style.translate =
       jump < 0.08
