@@ -30,7 +30,7 @@ function createStage(decks) {
     last = 0,
     bassAvg = 0,
     lastDrop = -4,
-    kick = 0,
+    bounce,
     prevBeat = -1;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let motion = !reduced.matches;
@@ -57,7 +57,7 @@ function createStage(decks) {
     if (!enabled) {
       particles = [];
       c.clearRect(0, 0, canvas.width, canvas.height);
-      $("#unit").style.removeProperty("translate");
+      bounce?.cancel();
     }
   }
   motionMode(motion);
@@ -106,6 +106,7 @@ function createStage(decks) {
     if (party) {
       lastDrop = -4;
     } else {
+      bounce?.cancel();
       particles = [];
       c.clearRect(0, 0, canvas.width, canvas.height);
     }
@@ -234,13 +235,17 @@ function createStage(decks) {
     ) {
       burst(0.36 + Math.min(0.85, 3.2 * bass + 0.24 * hit));
       lastDrop = now;
+      if (bounce?.playState !== "running") {
+        bounce = $("#unit").animate(
+          [
+            { transform: "translateY(0)", easing: "ease-out" },
+            { transform: "translateY(2.5px)", offset: 0.32, easing: "ease-in-out" },
+            { transform: "translateY(0)" },
+          ],
+          { duration: 380 },
+        );
+      }
     }
-    kick = Math.max(kick * Math.exp(-dt * 14), Math.min(1, hit * 0.58));
-    const jump = Math.min(1, kick * 1.65) * (party ? 5 : 1.3);
-    $("#unit").style.translate =
-      jump < 0.08
-        ? "none"
-        : "0 " + (Math.sin(now * 66) * jump).toFixed(2) + "px";
     $("#stage").style.setProperty(
       "--beat",
       playing.length ? (1 - phase) ** 4 : 0,
