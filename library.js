@@ -106,7 +106,7 @@
   const lightShow = createStage(decks);
   function frame() {
     lightShow();
-    decks.forEach((d) => d.draw());
+    if (!document.body.classList.contains("floor")) decks.forEach((d) => d.draw());
     requestAnimationFrame(frame);
   }
   frame();

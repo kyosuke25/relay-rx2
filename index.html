@@ -1611,17 +1611,127 @@ body {
     display: none;
   }
 }
+
+/* Club lighting never intercepts mixer input. */
+#lasers {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  background: transparent;
+  pointer-events: none;
+  touch-action: auto;
+  display: none;
+}
+.party #lasers {
+  display: block;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(
+    ellipse 61% 60% at 50% 49%,
+    #0002 0%,
+    #0004 46%,
+    #000a 78%,
+    black 100%
+  );
+}
+#floor {
+  color: #64ffee;
+  letter-spacing: 1px;
+  border: 1px solid #5499ad;
+  background:
+    repeating-linear-gradient(120deg, #ffffff0a 0 4px, transparent 4px 9px),
+    linear-gradient(125deg, #034953, #2c1558);
+  box-shadow:
+    inset 0 1px #ffffff21,
+    0 0 10px #22ffd514;
+}
+#floorControls {
+  display: none;
+}
+body.floor {
+  overflow: hidden;
+}
+.floor #lasers {
+  display: block;
+  z-index: 20;
+  mix-blend-mode: normal;
+  mask-image: none;
+  background: #030311;
+}
+.floor #sparks {
+  z-index: 21;
+}
+.floor #floorControls {
+  display: flex;
+  gap: 8px;
+  position: fixed;
+  z-index: 22;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px;
+  border: 1px solid #bbaaff47;
+  background: #09091cc4;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 26px #0008;
+  border-radius: 15px;
+  white-space: nowrap;
+}
+#floorControls button {
+  min-height: 42px;
+  font: bold 12px monospace;
+  letter-spacing: 1px;
+  border: 1px solid #7778ac60;
+  border-radius: 10px;
+  background: #242242;
+}
+#floorControls #floorPlay {
+  background: #dffaff;
+  color: #111126;
+  min-width: 96px;
+}
+#floorControls #floorDrop {
+  background: #500b4b;
+  color: #ffabe8;
+  border-color: #ff2796;
+}
+@media (max-width: 800px) {
+  #floor {
+    margin-left: 0;
+  }
+  header button {
+    font-size: 10px;
+    padding: 7px;
+  }
+  #floorControls button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 400px) {
+  header {
+    gap: 4px;
+  }
+  header button {
+    padding: 6px 5px;
+    letter-spacing: 0;
+  }
+}
 </style>
 <main data-panel="a"><header><h1>DJ山DJ男さん-RX-78-2</h1>
-<button class="push" id="help">操作ガイド</button><button id="rec">● REC</button><button id="phones">◖◗　試聴出力</button>
+<button class="push" id="floor" aria-pressed="false" title="ダンスフロア表示">FLOOR</button><button id="help">操作ガイド</button><button id="rec">● REC</button><button id="phones">◖◗　試聴出力</button>
 <label for="master">MASTER</label><input type="range" id="master" value="65"><button id="auto">✦　AUTO MIX</button></header>
+<canvas id="lasers" aria-hidden="true"></canvas>
+<nav id="floorControls" aria-label="フロア操作">
+<button id="back">‹ DJ</button><button id="floorPlay">▶ PLAY</button><button id="floorDrop">✦ DROP</button>
+</nav>
 <canvas id="sparks" aria-hidden="true"></canvas>
 <section id="stage">
 <div class="lcd"><small>MASTER BPM</small><b id="bpmLCD">---.-</b><div id="beatLED"><i></i><i></i><i></i><i></i></div></div>
 <div id="screen"><canvas id="analyzer" width="1600" height="192" aria-label="マスター出力のスペクトラム"></canvas><span id="readout">STANDBY</span></div>
 <div id="stageKeys">
 <button id="fft" aria-pressed="true">SPECTRUM</button><button id="trace" aria-pressed="false">SCOPE</button>
-<button id="motion" aria-pressed="true" title="振動・パーティクル・照明の動きを切り替え">MOTION</button><button id="burst" title="花火を打ち上げる">✦ DROP</button>
+<button id="motion" aria-pressed="true" title="レーザー・振動・紙吹雪を切り替え">MOTION</button><button id="burst" title="花火を打ち上げる">✦ DROP</button>
 </div></section>
 <div id="scope"></div>
 <div id="dock">
@@ -1636,6 +1746,7 @@ body {
 <p class="mobileHelp">下のタブでデッキ、ミキサー、ライブラリを切り替えます。最下段では両方の再生と音量バランスを操作できます。MIX にマスター音量と Dope Mode があります。</p>
 <p>まず AUTO MIX でデモを開始。手動で操作するなら各デッキの ▶ を押し、中央下のフェーダーで左右の音を混ぜます。クロスフェーダーをダブルクリックすると左右均等に戻せます。</p>
 <p>曲名下のバーで曲全体を移動し、波形クリックで前後4秒を微調整、円盤を回すとスクラッチ。REV は逆再生。SYNC は相手の BPM に合わせ、両方再生中なら拍も合わせます。速度によって音程も変わります。</p>
+<p>Dope Mode では左右からレーザーが広がります。FLOOR でダンスフロアを画面いっぱいに表示し、‹ DJ または Esc で元に戻ります。DROP でレーザーと紙吹雪を強調できます。MOTION をオフにするとレーザーも止まります。</p>
 <p>通常モードでは台は動きません。Dope Mode では低音に合わせて台が軽く沈んで戻り、紙吹雪が飛びます。⚡ MAX を含むエフェクトや音量は変わりません。もう一度押すか Esc で演出を解除できます。DROP は手動で紙吹雪を追加、MOTION は振動や紙吹雪のオン・オフです。SPECTRUM と SCOPE でマスターの周波数表示と波形を切り替えます。</p>
 <p>FX は音にかけるエフェクトです。ネオンの4ボタンで重ねがけできます。CRUSH で音を粗く、DRIVE で歪ませ、GATE で拍に合わせて刻み、LASER で金属的な音に。⚡ MAX は4つ同時にかけて高速リピートも追加。もう一度押すと直前の設定に戻ります。DEPTH で強さを調整できます。通常の BEAT FX とも併用できます。</p>
 <p>つまみは上下ドラッグ、ダブルクリックで初期値。FX は種類を選び ON で適用。ROLL は再生位置を裏で進めたまま音を反復。IN と OUT で範囲を指定し、点灯した LOOP で解除。</p>
@@ -2319,8 +2430,415 @@ async function separate(d) {
 }
 let decksForAI;
 
+// Project a lighting rig onto a transparent booth overlay or the dance floor.
+function createLasers() {
+  const canvas = $("#lasers"),
+    g = canvas.getContext("2d");
+  let w,
+    h,
+    scale,
+    smoke,
+    people,
+    clock = 0,
+    energy = 0,
+    boost = 0,
+    last = 0,
+    lit = false;
+  const tau = Math.PI * 2;
+  const floor = () => document.body.classList.contains("floor");
+  const palette = [
+    "#0cfaff",
+    "#12ff99",
+    "#ae53ff",
+    "#ff188a",
+    "#ff6045",
+    "#475aff",
+  ];
+  let seed = 23;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function glow(c, x, y, r, color, alpha) {
+    const grad = c.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.22, color + "88");
+    grad.addColorStop(1, color + "00");
+    c.globalAlpha = alpha;
+    c.fillStyle = grad;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  function path(c, points, color, width, alpha = 1, fill = false) {
+    c.beginPath();
+    for (const [x, y] of points) c.lineTo(x, y);
+    c.globalAlpha = alpha;
+    if (fill) {
+      c.fillStyle = color;
+      c.fill();
+    } else {
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.stroke();
+    }
+  }
+  function resize() {
+    scale = Math.min(
+      devicePixelRatio,
+      1.5,
+      1600 / innerWidth,
+      1100 / innerHeight,
+    );
+    w = canvas.width = Math.round(innerWidth * scale);
+    h = canvas.height = Math.round(innerHeight * scale);
+    people = null;
+  }
+  function mist() {
+    smoke = document.createElement("canvas");
+    smoke.width = 640;
+    smoke.height = 280;
+    const m = smoke.getContext("2d");
+    for (let i = 0; i < 260; i++)
+      glow(
+        m,
+        random() * 640,
+        random() * 280,
+        8 + random() * 74,
+        "#969aff",
+        0.025 + random() * 0.08,
+      );
+  }
+  function crowd() {
+    people = document.createElement("canvas");
+    people.width = w;
+    people.height = h;
+    const c = people.getContext("2d");
+    for (let row = 0; row < 3; row++) {
+      const size = Math.min(w * 0.095, h * 0.087) * (0.45 + row * 0.28);
+      for (let x = -size; x < w + size; x += size * (0.64 + random() * 0.55)) {
+        const y = h * (0.79 + row * 0.06) + (random() - 0.5) * size * 0.97;
+        const ink = ["#170e32", "#09091d", "#03030d"][row];
+        const side = x < w * 0.5 ? "#40abff" : "#ed459e";
+        c.save();
+        c.translate(x, y);
+        c.scale(size, size);
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.fillStyle = ink;
+        c.beginPath();
+        c.ellipse(0, 0, 0.26, 0.34, random() * 0.4 - 0.2, 0, tau);
+        c.fill();
+        c.beginPath();
+        c.ellipse(0, 0, 0.265, 0.34, 0, 3.65, 5.64);
+        c.lineWidth = 0.018;
+        c.strokeStyle = side + "78";
+        c.stroke();
+        c.beginPath();
+        c.moveTo(-0.12, 0.15);
+        c.lineTo(-0.15, 0.34);
+        c.bezierCurveTo(-0.8, 0.43, -0.61, 0.38, -0.91, 12);
+        c.lineTo(0.91, 12);
+        c.bezierCurveTo(0.57, 0.44, 0.8, 0.43, 0.15, 0.34);
+        c.lineTo(0.12, 0.15);
+        c.fill();
+        for (const sign of [-1, 1]) {
+          if (random() > 0.21) continue;
+          const elbow = sign * (0.55 + random() * 0.5),
+            wrist = elbow + random() * 0.8 - 0.4,
+            tip = -0.88 - random() * 0.95;
+          path(
+            c,
+            [
+              [sign * 0.36, 0.58],
+              [elbow, tip * 0.35],
+              [wrist, tip],
+            ],
+            ink,
+            0.19,
+          );
+          c.save();
+          c.translate(wrist, tip);
+          c.rotate(random() * 0.7 - 0.35);
+          path(
+            c,
+            [
+              [0, 0.04],
+              [0, -0.17],
+            ],
+            ink,
+            0.19,
+          );
+          const open = random() > 0.42;
+          for (let finger = -2; finger <= 2; finger++)
+            path(
+              c,
+              [
+                [finger * 0.041, -0.12],
+                [
+                  finger * 0.065,
+                  open
+                    ? -0.33 + Math.abs(finger) * 0.035
+                    : finger === -1
+                      ? -0.36
+                      : -0.18,
+                ],
+              ],
+              ink,
+              0.044,
+            );
+          if (random() < 0.38)
+            path(
+              c,
+              [
+                [-0.08, 0.08],
+                [0.08, 0.08],
+              ],
+              palette[Math.floor(random() * 6)],
+              0.043,
+            );
+          c.restore();
+        }
+        c.restore();
+      }
+    }
+  }
+  function lamp(x, y, color, amp) {
+    glow(g, x, y, Math.min(w, h) * 0.16, color, amp * 0.8);
+    glow(g, x, y, 23 * scale, color, amp);
+    glow(g, x, y, 8 * scale, "#ffffff", amp);
+    path(
+      g,
+      [
+        [x - 32 * scale, y],
+        [x + 32 * scale, y],
+      ],
+      color,
+      1.5 * scale,
+      amp * 0.85,
+    );
+  }
+  function beam(x, y, tx, ty, color, strength, width, spread) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(Math.atan2(ty - y, tx - x));
+    const len = Math.hypot(tx - x, ty - y);
+    const light = g.createLinearGradient(0, 0, len, 0);
+    light.addColorStop(0, color);
+    light.addColorStop(0.56, color + "ac");
+    light.addColorStop(1, color + "00");
+    path(
+      g,
+      [
+        [0, 0],
+        [len, -spread],
+        [len, spread],
+      ],
+      light,
+      0,
+      strength * 0.15,
+      true,
+    );
+    const core = [
+      [0, 0],
+      [len, 0],
+    ];
+    path(g, core, light, 9 * width, strength * 0.1);
+    path(g, core, light, 3.2 * width, strength * 0.28);
+    path(g, core, light, width, strength);
+    g.restore();
+  }
+  function concert(t, freq, pulse) {
+    const m = Math.min(w, h),
+      cx = w / 2,
+      cy = h * 0.456;
+    g.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
+    g.fillStyle = "#030311";
+    g.fillRect(0, 0, w, h);
+    glow(g, cx, h * 0.65, m * 0.87, "#8427ef", 0.58);
+    glow(g, w * 0.2, h * 0.6, m * 0.6, "#0066ff", 0.48);
+    glow(g, w * 0.84, h * 0.6, m * 0.6, "#fb0065", 0.42);
+    // Truss lines and perspective strips recede toward the rear LED wall.
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < 5; j++) {
+        const a = cx + side * w * (0.1 + j * 0.065),
+          b = cx + side * w * (0.2 + j * 0.16);
+        path(
+          g,
+          [
+            [a, h * 0.33],
+            [b, -10],
+          ],
+          "#554caa",
+          2 * scale,
+          0.37,
+        );
+        for (let k = 0; k < 10; k++) {
+          const f = (k / 10) ** 1.7;
+          path(
+            g,
+            [
+              [a + (b - a) * f, h * 0.33 * (1 - f)],
+              [a + (b - a) * (f + 0.027), h * 0.33 * (0.973 - f)],
+            ],
+            side === 1 ? "#ff47bb" : "#00deff",
+            3 * scale,
+            0.35 + 0.25 * Math.cos(k + t),
+          );
+        }
+      }
+    }
+    for (let j = -8; j <= 8; j++) {
+      const xx = cx + j * w * 0.045;
+      const height = h * (0.14 + 0.25 * (freq[3 + Math.abs(j) * 9] / 255) ** 2);
+      const col = j < 0 ? "#0bfaff" : "#ff358c";
+      g.fillStyle = col;
+      for (let y = 0; y < height; y += 8 * scale) {
+        g.globalAlpha = 0.08 + 0.28 * (1 - y / height);
+        g.fillRect(xx - w * 0.018, h * 0.72 - y, w * 0.036, 5 * scale);
+      }
+    }
+    g.globalCompositeOperation = "lighter";
+    for (let j = 0; j < 6; j++) {
+      const r = m * (0.094 + 0.033 * j + 0.014 * pulse);
+      const rot = Math.PI * 0.25 + Math.sin(t * 0.35 - j * 0.32) * 0.35;
+      const pts = Array.from({ length: 5 }, (_, k) => [
+        cx + r * Math.cos(rot + (k * tau) / 4),
+        cy + r * Math.sin(rot + (k * tau) / 4),
+      ]);
+      path(g, pts, j % 2 ? "#ff159e" : "#00bcff", 8 * scale, 0.11);
+      path(g, pts, j % 2 ? "#ff159e" : "#00bcff", 2 * scale, 0.72);
+    }
+    const bar = h * 0.715;
+    path(
+      g,
+      [
+        [0, bar],
+        [w, bar],
+      ],
+      "#e967ff",
+      4 * scale,
+      0.7,
+    );
+    for (let j = 0; j < 21; j++)
+      glow(
+        g,
+        (j * w) / 20,
+        bar,
+        m * 0.08,
+        j % 2 ? "#00cfff" : "#ff2482",
+        0.45 + pulse * 0.25,
+      );
+  }
+  function clear() {
+    if (lit) g.clearRect(0, 0, w, h);
+    lit = false;
+    energy = boost = 0;
+  }
+  function render(now, bpm, hit, freq, enabled) {
+    if (!enabled) {
+      clear();
+      return;
+    }
+    const full = floor(),
+      dt = Math.min(0.12, now - last);
+    if (dt < 1 / 36 && lit) return;
+    last = now;
+    lit = true;
+    clock += (dt * bpm) / 60;
+    energy = Math.max(energy * Math.exp(-dt * 4), Math.min(1, hit * 0.8));
+    boost *= Math.exp(-dt * 2.2);
+    const t = (clock * Math.PI) / 4,
+      pulse = Math.min(1, energy + boost),
+      m = Math.min(w, h);
+    g.clearRect(0, 0, w, h);
+    if (full) concert(t, freq, pulse);
+    g.globalCompositeOperation = "lighter";
+    if (!smoke) mist();
+    g.globalAlpha = full ? 0.37 : 0.085;
+    g.drawImage(smoke, -w * 0.2 + Math.sin(t * 0.13) * w * 0.19, 0, w * 1.4, h);
+    const pattern = (Math.sin(t * 0.53) + 1) / 2;
+    for (const side of [-1, 1]) {
+      const x = w * (0.5 + side * (full ? 0.35 : 0.478)),
+        y = full ? h * 0.22 : h * 0.047;
+      const col = side < 0 ? "#00f6ff" : "#ff109b";
+      const alt = side < 0 ? "#49ff82" : "#9c4fff";
+      const tilt =
+        0.25 + 0.55 * pattern + 0.125 * Math.sin(t + side * 0.5) + pulse * 0.16;
+      const fan = 0.13 + 0.32 * (1 - pattern) + pulse * 0.18;
+      const n = full ? 8 : 5;
+      for (let j = -n; j <= n; j++) {
+        const angle = tilt + (j * fan) / n;
+        const length = Math.hypot(w, h) * 0.94;
+        const tx = x - side * length * Math.sin(angle),
+          ty = y + length * Math.cos(angle);
+        beam(
+          x,
+          y,
+          tx,
+          ty,
+          j % 3 === 0 ? alt : col,
+          (full ? 0.89 : 0.53) + pulse * 0.18,
+          scale * (j % 3 === 0 ? 1.65 : 1.03),
+          m * 0.022,
+        );
+      }
+      lamp(x, y, col, 0.84 + 0.16 * pulse);
+      const sx = full ? w * (0.5 + side * 0.23) : side < 0 ? 0 : w,
+        sy = h * (full ? 0.72 : 0.91);
+      const sweep = 0.33 + 0.54 * (1 + Math.sin(t * 0.74 + side * 0.28)) * 0.5;
+      for (let j = -3; j <= 3; j++) {
+        const a = sweep + j * (0.052 + 0.078 * pulse);
+        const len = full ? Math.hypot(w, h) : m * 1.06;
+        beam(
+          sx,
+          sy,
+          sx - side * len * Math.sin(a),
+          sy - len * Math.cos(a),
+          j % 2 ? alt : col,
+          full ? 0.86 : 0.42,
+          1.2 * scale,
+          m * 0.018,
+        );
+      }
+      lamp(sx, sy, alt, 0.65 + pulse * 0.3);
+      if (full) {
+        for (let j = 0; j < 4; j++) {
+          const px = w * (0.5 + side * (0.06 + j * 0.064)),
+            py = h * 0.31;
+          const end = px + side * w * (0.32 * Math.sin(t + j * 0.37) + 0.05);
+          beam(
+            px,
+            py,
+            end,
+            h * 0.92,
+            j % 2 ? alt : col,
+            0.44,
+            1.7 * scale,
+            w * 0.083,
+          );
+          lamp(px, py, j % 2 ? alt : col, 0.86);
+        }
+      }
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    if (full) {
+      if (!people) crowd();
+      const bob = m * 0.009 * pulse;
+      g.drawImage(people, 0, -bob, w, h + bob);
+    }
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  return {
+    render,
+    clear,
+    drop: () => {
+      boost = 1.65;
+    },
+  };
+}
+
 // The light show reads the post-compressor signal without routing it back to the master.
 function createStage(decks) {
+  const lights = createLasers();
   const analyzer = ctx.createAnalyser();
   analyzer.fftSize = 4096;
   analyzer.smoothingTimeConstant = 0.52;
@@ -2375,12 +2893,57 @@ function createStage(decks) {
     document.body.classList.toggle("still", !enabled);
     press($("#motion"), enabled);
     $("#burst").disabled = !enabled;
+    $("#floor").disabled = !enabled;
     if (!enabled) {
+      exitFloor();
+      lights.clear();
       particles = [];
       c.clearRect(0, 0, canvas.width, canvas.height);
       bounce?.cancel();
     }
   }
+  const inFloor = () => document.body.classList.contains("floor");
+  function exitFloor() {
+    if (!inFloor()) return;
+    document.body.classList.remove("floor");
+    press($("#floor"), false);
+    $("main").inert = false;
+    $("#floor").focus({ preventScroll: true });
+    lights.clear();
+    particles = [];
+    c.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  // Keep the transport outside the inert controller while the floor is visible.
+  document.body.append($("#floorControls"));
+  $("#floor").onclick = () => {
+    if (!motion) return;
+    paused = [];
+    autoPaused = false;
+    document.body.classList.add("floor");
+    press($("#floor"), true);
+    $("main").inert = true;
+    $("#back").focus({ preventScroll: true });
+  };
+  $("#back").onclick = exitFloor;
+  let paused = [],
+    autoPaused = false;
+  $("#floorPlay").onclick = () => {
+    const playing = decks.filter((d) => d.src);
+    if (playing.length) {
+      paused = playing;
+      autoPaused = $("#auto").classList.contains("on");
+      if (autoPaused) $("#auto").click();
+      else playing.forEach((d) => d.stop());
+    } else if (autoPaused) {
+      $("#auto").click();
+      autoPaused = false;
+      paused = [];
+    } else if (paused.length) {
+      paused.forEach((d) => d.play());
+      paused = [];
+    } else $("#auto").click();
+  };
+  $("#floorDrop").onclick = () => $("#burst").click();
   motionMode(motion);
   reduced.addEventListener("change", (e) => motionMode(!e.matches));
   $("#motion").onclick = () => motionMode(!motion);
@@ -2396,9 +2959,24 @@ function createStage(decks) {
   $("#trace").onclick = () => setScope(true);
   function burst(power = 1) {
     if (!motion) return;
-    const sources = decks
-      .map((d) => d.q(".rim").getBoundingClientRect())
-      .filter((r) => r.top < innerHeight && r.bottom > 0);
+    const sources = inFloor()
+      ? [
+          {
+            left: innerWidth * 0.15,
+            top: innerHeight * 0.67,
+            width: 0,
+            height: 0,
+          },
+          {
+            left: innerWidth * 0.85,
+            top: innerHeight * 0.67,
+            width: 0,
+            height: 0,
+          },
+        ]
+      : decks
+          .map((d) => d.q(".rim").getBoundingClientRect())
+          .filter((r) => r.top < innerHeight && r.bottom > 0);
     if (!sources.length) sources.push($("#screen").getBoundingClientRect());
     for (const r of sources) {
       for (let i = 0; i < Math.round(power * 85); i++) {
@@ -2418,7 +2996,10 @@ function createStage(decks) {
     }
     if (particles.length > 460) particles.splice(0, particles.length - 460);
   }
-  $("#burst").onclick = () => burst(1.35);
+  $("#burst").onclick = () => {
+    lights.drop();
+    burst(1.35);
+  };
   booth.onclick = () => {
     party = !party;
     press(booth, party);
@@ -2428,12 +3009,15 @@ function createStage(decks) {
       lastDrop = -4;
     } else {
       bounce?.cancel();
+      lights.clear();
       particles = [];
       c.clearRect(0, 0, canvas.width, canvas.height);
     }
   };
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && party && !$("dialog[open]")) booth.click();
+    if (e.key !== "Escape" || $("dialog[open]")) return;
+    if (inFloor()) exitFloor();
+    else if (party) booth.click();
   });
   function confetti(dt) {
     if (!particles.length) return;
@@ -2541,14 +3125,31 @@ function createStage(decks) {
     $("#readout").textContent = !active
       ? "STANDBY"
       : (scope ? "OSC" : "FFT") + " / " + (party ? "BASS SYNC" : "MASTER");
-    graph(dt, active);
+    if (!inFloor()) graph(dt, active);
     const rise = bass - prevBass;
     prevBass = bass;
     const hit = Math.max(0, (bass - bassAvg) / (bassAvg + 0.012));
     bassAvg += (bass - bassAvg) * (1 - Math.exp(-dt * 5));
     if (!motion) return;
+    const floor = inFloor();
+    if (floor) {
+      const label = playing.length
+        ? $("#auto").classList.contains("on")
+          ? "■ STOP"
+          : "Ⅱ PAUSE"
+        : "▶ PLAY";
+      if ($("#floorPlay").textContent !== label)
+        $("#floorPlay").textContent = label;
+    }
+    lights.render(
+      now,
+      playing.length ? lead.t.bpm * lead.rate : 65,
+      hit,
+      freq,
+      party || floor,
+    );
     if (
-      party &&
+      (party || floor) &&
       bass > 0.004 &&
       rise > 0.0015 &&
       hit > 0.32 &&
@@ -2556,16 +3157,24 @@ function createStage(decks) {
     ) {
       burst(0.36 + Math.min(0.85, 3.2 * bass + 0.24 * hit));
       lastDrop = now;
-      if (bounce?.playState !== "running") {
+      if (party && !floor && bounce?.playState !== "running") {
         bounce = $("#unit").animate(
           [
             { transform: "translateY(0)", easing: "ease-out" },
-            { transform: "translateY(2.5px)", offset: 0.32, easing: "ease-in-out" },
+            {
+              transform: "translateY(2.5px)",
+              offset: 0.32,
+              easing: "ease-in-out",
+            },
             { transform: "translateY(0)" },
           ],
           { duration: 380 },
         );
       }
+    }
+    if (floor) {
+      confetti(dt);
+      return;
     }
     $("#stage").style.setProperty(
       "--beat",
@@ -3264,7 +3873,7 @@ function createStage(decks) {
   const lightShow = createStage(decks);
   function frame() {
     lightShow();
-    decks.forEach((d) => d.draw());
+    if (!document.body.classList.contains("floor")) decks.forEach((d) => d.draw());
     requestAnimationFrame(frame);
   }
   frame();
