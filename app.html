@@ -1,9 +1,9 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DJ山DJ男さん-RX-78-2</title>
 <style>/*STYLE*/</style>
-<main><header><h1>DJ山DJ男さん-RX-78-2</h1>
+<main data-panel="a"><header><h1>DJ山DJ男さん-RX-78-2</h1>
 <button class="push" id="help">操作ガイド</button><button id="rec">● REC</button><button id="phones">◖◗　試聴出力</button>
 <label for="master">MASTER</label><input type="range" id="master" value="65"><button id="auto">✦　AUTO MIX</button></header>
-<div id="shout" aria-hidden="true">馬鹿になれ！</div><canvas id="sparks" aria-hidden="true"></canvas>
+<canvas id="sparks" aria-hidden="true"></canvas>
 <section id="stage">
 <div class="lcd"><small>MASTER BPM</small><b id="bpmLCD">---.-</b><div id="beatLED"><i></i><i></i><i></i><i></i></div></div>
 <div id="screen"><canvas id="analyzer" width="1600" height="192" aria-label="マスター出力のスペクトラム"></canvas><span id="readout">STANDBY</span></div>
@@ -12,14 +12,19 @@
 <button id="motion" aria-pressed="true" title="振動・パーティクル・照明の動きを切り替え">MOTION</button><button id="burst" title="花火を打ち上げる">✦ DROP</button>
 </div></section>
 <div id="scope"></div>
+<div id="dock">
+<nav aria-label="操作パネル"><button data-tab="a" class="a" aria-pressed="true">DECK A</button><button data-tab="mix" aria-pressed="false">MIX</button><button data-tab="b" class="b" aria-pressed="false">DECK B</button><button data-tab="library" aria-pressed="false">LIBRARY</button></nav>
+<div class="quick"><button class="a" aria-label="A 再生・停止">A ▶</button><input id="touchCross" aria-label="クロスフェーダー" type="range" value="50"><button class="b" aria-label="B 再生・停止">B ▶</button></div>
+</div>
 <div id="unit"><div id="mix"><div id="booth"><small>RX-78-2　 /　 MIXER</small>
-<button id="overdrive" aria-pressed="false">脳汁<span>MAX</span></button><div id="modeLCD">DUAL FX　 •　 READY</div></div><div class="knobs"></div>
-<div class="monitor"><button class="a">CUE A</button><label>PHONES</label><button class="b">CUE B</button></div>
+<button id="overdrive" aria-pressed="false">FX <span>MAX</span></button><div id="modeLCD">DUAL FX　 •　 READY</div></div><div class="knobs"></div>
+<label class="mobileMaster">MASTER<input type="range" id="touchMaster" value="65"></label><div class="monitor"><button class="a">CUE A</button><label>PHONES</label><button class="b">CUE B</button></div>
 <div class="levels"><input type="range" class="a" value="80" aria-label="A volume"><div class="meter"></div><span>+6<br>0<br>−3<br>−6<br>−12<br>−24</span><div class="meter"></div><input type="range" class="b" value="80" aria-label="B volume"></div><small>CROSSFADER</small><div class="strip">A<input id="cross" type="range" value="50" aria-label="Crossfader">B</div></div></div>
 <dialog id="guide"><button onclick="this.parentElement.close()" class="exit">×</button><h2>操作ガイド</h2>
+<p class="mobileHelp">下のタブでデッキ、ミキサー、ライブラリを切り替えます。最下段では両方の再生と音量バランスを操作できます。MIX にマスター音量と FX MAX があります。</p>
 <p>まず AUTO MIX でデモを開始。手動で操作するなら各デッキの ▶ を押し、中央下のフェーダーで左右の音を混ぜます。クロスフェーダーをダブルクリックすると左右均等に戻せます。</p>
 <p>曲名下のバーで曲全体を移動し、波形クリックで前後4秒を微調整、円盤を回すとスクラッチ。REV は逆再生。SYNC は相手の BPM に合わせ、両方再生中なら拍も合わせます。速度によって音程も変わります。</p>
-<p>脳汁MAX で左右の音に4種のネオンFXと高速リピート、エコー、リバーブ、フランジャーを重ねます。もう一度押すか Esc で解除。音量はそのままです。DROP で花火を追加、MOTION で振動や花火を停止。SPECTRUM と SCOPE でマスターの周波数表示と波形を切り替えます。</p>
+<p>FX MAX で左右の音に4種のネオンFXと高速リピート、エコー、リバーブ、フランジャーを重ねます。もう一度押すか Esc で解除。音量はそのままです。DROP で花火を追加、MOTION で振動や花火を停止。SPECTRUM と SCOPE でマスターの周波数表示と波形を切り替えます。</p>
 <p>ネオンの4ボタンは独立した重ねがけ用FX。CRUSH で音を粗く、DRIVE で歪ませ、GATE で拍に合わせて刻み、LASER で金属的な音に。⚡ MAX は4つ同時にかけて高速リピートも追加。もう一度押すと直前の設定に戻ります。DEPTH で強さを調整できます。通常の BEAT FX とも併用できます。</p>
 <p>つまみは上下ドラッグ、ダブルクリックで初期値。FX は種類を選び ON で適用。ROLL は再生位置を裏で進めたまま音を反復。IN と OUT で範囲を指定し、点灯した LOOP で解除。</p>
 <p>HOT CUE は空きパッドで現在地を記録、再度押すと再生。右クリックか Shift＋クリックで消去。SAMPLE は曲を8等分した位置から1拍を再生。JUMP は拍単位で移動、LOOP は拍数を指定します。</p>

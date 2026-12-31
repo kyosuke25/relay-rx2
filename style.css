@@ -1372,24 +1372,241 @@ body {
     padding-block: 7px;
   }
 }
-#shout {
-  position: fixed;
-  z-index: 12;
-  pointer-events: none;
-  left: 50%;
-  top: 43%;
-  font:
-    1000 italic clamp(36px, 9vw, 145px)/1.1 Arial,
-    sans-serif;
-  white-space: nowrap;
-  letter-spacing: -0.09em;
-  color: #fff725;
-  -webkit-text-stroke: 0.025em #150616;
-  text-shadow:
-    -0.055em 0.055em #fa1183,
-    0.05em -0.035em #29efff,
-    0 0.1em 0.1em #080514;
-  translate: -50% -50%;
-  rotate: -9deg;
-  opacity: 0;
+#dock,
+.mobileMaster,
+.mobileHelp {
+  display: none;
+}
+@media (max-width: 800px) {
+  main {
+    padding: 6px 0 calc(119px + env(safe-area-inset-bottom));
+  }
+  #dock {
+    display: grid;
+    gap: 5px;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 15;
+    background: linear-gradient(#20212d, #0a0b12);
+    border-top: 1px solid #454855;
+    padding: 7px 3% calc(7px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 18px #0008;
+  }
+  #dock nav,
+  .quick {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .quick {
+    grid-template-columns: 20% 1fr 20%;
+    align-items: center;
+    gap: 12px;
+  }
+  #dock button {
+    color: var(--c, #c5c7d5);
+    background: #111219;
+    font: bold 11px monospace;
+    letter-spacing: 0.6px;
+    padding: 0;
+    height: 40px;
+    touch-action: manipulation;
+  }
+  #dock button[aria-pressed="true"] {
+    background: var(--c, #dce3fd);
+    color: #0c0d16;
+    border-color: transparent;
+  }
+  #dock .quick button {
+    font-size: 16px;
+    height: 44px;
+  }
+  #touchCross {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    height: 42px;
+    appearance: none;
+    touch-action: none;
+    background:
+      linear-gradient(transparent 45%, #020309 45% 55%, transparent 55%),
+      repeating-linear-gradient(90deg, #797886 0 1px, transparent 1px 5%);
+    background-size:
+      100% 100%,
+      100% 42%;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+  #touchCross::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 36px;
+    border: 2px solid #050506;
+    border-radius: 5px;
+    background: linear-gradient(
+      90deg,
+      #555968,
+      #101114 44%,
+      white 44% 56%,
+      #101114 56%,
+      #555968
+    );
+    box-shadow: 0 3px 5px #000;
+  }
+  main:not([data-panel="a"]) .deck.a,
+  main:not([data-panel="b"]) .deck.b,
+  main:not([data-panel="mix"]) #mix,
+  main:not([data-panel="library"]) #library,
+  main[data-panel="library"] #unit,
+  #mix > .strip,
+  #mix > small {
+    display: none;
+  }
+  .mobileMaster {
+    display: grid;
+    grid-column: 1/-1;
+    grid-template-columns: 65px 1fr;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+  }
+  #unit #touchMaster {
+    appearance: auto;
+    background: none;
+    width: 100%;
+    height: 36px;
+  }
+  .mobileHelp {
+    display: block;
+  }
+  #library {
+    margin-top: 14px;
+  }
+  #mix {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 14px;
+  }
+  #mix .knobs {
+    grid-area: 2 / 1 / 4 / 2;
+    row-gap: 14px;
+  }
+  #mix .monitor {
+    grid-area: 2 / 2;
+  }
+  #mix .levels {
+    grid-area: 3 / 2;
+  }
+  #mix .mobileMaster {
+    grid-row: 4;
+  }
+  #mix .monitor button {
+    font-size: 10px;
+    min-height: 40px;
+  }
+  #unit .deck {
+    gap: 8px;
+  }
+  #unit .deck .platter {
+    margin: 5px 0;
+  }
+  #unit .deck .performance {
+    gap: 3%;
+  }
+  #mix .levels {
+    height: 172px;
+  }
+  header {
+    margin-bottom: 6px;
+  }
+  header button {
+    min-height: 32px;
+  }
+  .deck {
+    padding: 10px 4%;
+    gap: 10px;
+  }
+  .display canvas {
+    height: 38px;
+  }
+  .info .strip {
+    margin-top: 3px;
+  }
+  .info .overview {
+    margin: 5px 0;
+  }
+  .time {
+    display: none;
+  }
+  .fx {
+    padding-bottom: 5px;
+  }
+  .fx label:last-of-type {
+    display: none;
+  }
+  #analyzer {
+    height: 50px;
+  }
+  .lcd b {
+    font-size: 17px;
+  }
+  .lcd {
+    gap: 2px;
+  }
+  #stage {
+    padding: 5px;
+  }
+  #stageKeys button {
+    min-height: 32px;
+    padding: 4px 0;
+    font-size: 10px;
+  }
+  .rim {
+    width: min(60%, 25svh, 245px);
+  }
+  .loopButtons {
+    gap: 4px;
+  }
+  .tempo input {
+    height: 145px;
+  }
+  #unit .modes button,
+  #unit .stems button {
+    min-height: 32px;
+  }
+  #unit .pads button {
+    height: 42px;
+  }
+  #unit button {
+    touch-action: manipulation;
+  }
+  #unit .dial {
+    touch-action: none;
+  }
+  #unit .deck .controls button {
+    min-height: 40px;
+  }
+  #unit .b .performance,
+  #unit .b .platter {
+    flex-direction: row;
+  }
+  .deck .platter {
+    min-height: 195px;
+  }
+  .row strong {
+    min-width: 0;
+  }
+  .row button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .tools button {
+    min-height: 36px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  #count {
+    display: none;
+  }
 }

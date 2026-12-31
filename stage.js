@@ -31,31 +31,12 @@ function createStage(decks) {
   }
   resize();
   window.addEventListener("resize", resize);
-  function clearShout() {
-    $("#shout")
-      .getAnimations()
-      .forEach((a) => a.cancel());
-  }
-  function shout() {
-    if (!motion) return;
-    clearShout();
-    $("#shout").animate(
-      [
-        { opacity: 0, scale: ".65" },
-        { opacity: 1, scale: "1.08", offset: 0.18 },
-        { opacity: 1, scale: "1", offset: 0.68 },
-        { opacity: 0, scale: "1.2" },
-      ],
-      { duration: 930, easing: "ease-out" },
-    );
-  }
   function motionMode(enabled) {
     motion = enabled;
     document.body.classList.toggle("still", !enabled);
     press($("#motion"), enabled);
     $("#burst").disabled = !enabled;
     if (!enabled) {
-      clearShout();
       particles = [];
       c.clearRect(0, 0, canvas.width, canvas.height);
       $("#unit").style.removeProperty("translate");
@@ -105,14 +86,12 @@ function createStage(decks) {
     document.body.classList.toggle("party", party);
     decks.forEach((d) => d.setParty(party));
     $("#modeLCD").textContent = party
-      ? "限界突破　//　FX ON"
+      ? "DUAL FX　 •　 ON"
       : "DUAL FX　 •　 READY";
     if (party) {
-      shout();
       burst(1.65);
       lastDrop = performance.now() / 1000;
     } else {
-      clearShout();
       particles = [];
       c.clearRect(0, 0, canvas.width, canvas.height);
     }

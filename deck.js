@@ -311,6 +311,9 @@
       return this.offset;
     }
     transport() {
+      const quick = all(".quick button")[this.i];
+      quick.setAttribute("aria-pressed", String(!!this.src));
+      quick.textContent = this.id + (this.src ? " Ⅱ" : " ▶");
       this.q(".play").classList.toggle("active", !!this.src);
       this.q(".play").textContent = this.src ? "Ⅱ" : "▶Ⅱ";
     }

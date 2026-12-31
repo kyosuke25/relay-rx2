@@ -1,5 +1,5 @@
   function cross(v) {
-    $("#cross").value = v;
+    $("#cross").value = $("#touchCross").value = v;
     decks.forEach((d, i) =>
       d.gain.gain.setTargetAtTime(
         Math.abs(Math.cos(((v / 100 - i) * Math.PI) / 2)),
@@ -13,6 +13,31 @@
     manual();
     cross(+e.target.value);
   };
+  const compact = matchMedia("(max-width: 800px)");
+  const panel = (name) => {
+    $("main").dataset.panel = name;
+    for (const b of all("#dock nav button"))
+      b.setAttribute("aria-pressed", String(b.dataset.tab === name));
+    if (compact.matches) {
+      const target = name === "library" ? $("#library") : $("#scope");
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  };
+  for (const b of all("#dock nav button"))
+    b.onclick = () => panel(b.dataset.tab);
+  all(".quick button").forEach(
+    (b, i) => (b.onclick = () => decks[i].q(".play").click()),
+  );
+  $("#touchCross").oninput = $("#cross").oninput;
+  $("#touchCross").ondblclick = $("#cross").ondblclick;
+  $("#touchMaster").oninput = (e) => {
+    $("#master").value = e.target.value;
+    $("#master").oninput();
+  };
+  $("#master").addEventListener(
+    "input",
+    (e) => ($("#touchMaster").value = e.target.value),
+  );
   let active = 0,
     queue = [],
     cursor = 0;
@@ -171,6 +196,7 @@
           manual();
           d.load(t);
           render();
+          if (compact.matches) panel(d.id.toLowerCase());
         };
         r.append(b);
       });
